@@ -435,8 +435,13 @@
     if(!DATA) return;
     if($('#player').classList.contains('on')) return;
     if(typing){
-      if(k==='ArrowDown'){ e.preventDefault();
-        var first=$('#resultsList .card'); if(first){ mode='search'; focusCol=0; paintFocus(); } }
+      // hand the remote's d-pad over to the result cards (and close the TV keyboard)
+      if(k==='ArrowDown'||k==='Enter'){
+        e.preventDefault();
+        var first=$('#resultsList .card');
+        if(first){ qEl.blur(); mode='search'; focusCol=0; paintFocus();
+          first.scrollIntoView({block:'nearest'}); }
+      }
       return;
     }
     if(detailOpen){
@@ -494,7 +499,11 @@
     qTimer=setTimeout(updateSearch,120);
   });
   qEl.addEventListener('keydown',function(e){
-    if(e.key==='Enter'){ e.preventDefault(); updateSearch(); }
+    if(e.key==='Enter'){
+      e.preventDefault(); updateSearch();
+      var first=$('#resultsList .card');
+      if(first){ qEl.blur(); mode='search'; focusCol=0; paintFocus(); first.scrollIntoView({block:'nearest'}); }
+    }
   });
   $('#dPlay').addEventListener('click',function(){ play(detailItem); });
   $('#dAll').addEventListener('click',function(){
