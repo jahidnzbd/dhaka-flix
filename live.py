@@ -15,6 +15,7 @@ import os
 import re
 import sys
 import urllib.request
+from urllib.parse import quote
 from concurrent.futures import ThreadPoolExecutor
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -121,7 +122,7 @@ def mirror_logo(ch):
     if os.path.exists(path):
         return "logos/" + fn
     try:
-        raw, _ = get(LOGO.format(img=ch["img"]), timeout=20)
+        raw, _ = get(LOGO.format(img=quote(ch["img"], safe="")), timeout=20)
         from PIL import Image
         im = Image.open(io.BytesIO(raw))
         if im.mode not in ("RGB", "RGBA"):

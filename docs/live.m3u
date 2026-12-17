@@ -32,19 +32,19 @@ http://10.20.30.40:8088/501/index.m3u8
 http://10.20.30.40:8088/503/index.m3u8
 #EXTINF:-1 tvg-id="801" group-title="English" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/801-discovery.png",Discovery
 http://10.20.30.40:8088/801/index.m3u8
-#EXTINF:-1 tvg-id="802" group-title="English",National Geographic
+#EXTINF:-1 tvg-id="802" group-title="English" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/802-national-geographic.png",National Geographic
 http://10.20.30.40:8088/802/index.m3u8
 #EXTINF:-1 tvg-id="401" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/401-star-plus.png",Star Plus
 http://10.20.30.40:8088/401/index.m3u8
 #EXTINF:-1 tvg-id="402" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/402-star-gold.png",Star Gold
 http://10.20.30.40:8088/402/index.m3u8
-#EXTINF:-1 tvg-id="403" group-title="Hindi",Sony Entertainment
+#EXTINF:-1 tvg-id="403" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/403-sony-entertainment.png",Sony Entertainment
 http://10.20.30.40:8088/403/index.m3u8
 #EXTINF:-1 tvg-id="405" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/405-colors-tv.png",Colors TV
 http://10.20.30.40:8088/405/index.m3u8
 #EXTINF:-1 tvg-id="406" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/406-zee-cinema.png",Zee Cinema
 http://10.20.30.40:8088/406/index.m3u8
-#EXTINF:-1 tvg-id="407" group-title="Hindi",Sony Max HD
+#EXTINF:-1 tvg-id="407" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/407-sony-max-hd.png",Sony Max HD
 http://10.20.30.40:8088/407/index.m3u8
 #EXTINF:-1 tvg-id="601" group-title="Others" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/601-nick.jpg",Nick
 http://10.20.30.40:8088/601/index.m3u8
