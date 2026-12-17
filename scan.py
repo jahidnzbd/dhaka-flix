@@ -509,7 +509,11 @@ def mirror_posters(movies: list[dict], out_dir: str, per_cat: int = 80,
         seen.add(m["url"])
 
     wanted = [m for m in featured if m.get("poster")]
-    have = {f for f in os.listdir(thumb_dir) if f.endswith(".jpg")}
+    # Only files this script itself creates (sha1-16 .jpg) may ever be pruned.
+    # Circle (c-*) and CTG (t-*) posters are owned by circle_catalog.py /
+    # ctg_catalog.py - deleting them here wipes their artwork from the repo.
+    OWN_RE = re.compile(r"^[0-9a-f]{16}\.jpg$")
+    have = {f for f in os.listdir(thumb_dir) if OWN_RE.match(f)}
 
     def name_for(m):
         return hashlib.sha1(m["poster"].encode("utf-8")).hexdigest()[:16] + ".jpg"

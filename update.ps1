@@ -45,8 +45,21 @@ try {
     $circ = Invoke-Native 'python' @('circle.py')
     Write-Log ("circle: " + ($circ.out -replace "`r?`n", ' | '))
 
-    # the two BDIX catalogues are heavy crawls: refresh them every 6 hours
-    if ((Get-Date).Hour % 6 -eq 0) {
+    # the two BDIX catalogues are heavy crawls: refresh them when they are 6 h old
+    # (an "hour % 6" test silently skipped whole days when the task ran at :02 past)
+    $stale = $true
+    try {
+        $ciFile = Join-Path $PSScriptRoot 'docs/circle-items.json'
+        if (Test-Path $ciFile) {
+            $gen = (Get-Content $ciFile -Raw -Encoding UTF8 | ConvertFrom-Json).generatedAt
+            if ($gen) {
+                $age = (New-TimeSpan -Start ([datetimeoffset]::Parse($gen)) -End ([datetimeoffset]::UtcNow)).TotalHours
+                $stale = ($age -ge 6)
+                Write-Log ("catalogue age: {0:N1} h" -f $age)
+            }
+        }
+    } catch { $stale = $true }
+    if ($stale) {
         $ci = Invoke-Native 'python' @('circle_catalog.py', '1200')
         Write-Log ("circle catalogue: " + ($ci.out -replace "`r?`n", ' | '))
         $ct = Invoke-Native 'python' @('ctg_catalog.py', '12')

@@ -345,8 +345,10 @@
     var d=$('#dPoster');
     d.style.background='linear-gradient(150deg,'+p[0]+','+p[1]+')';
     d.innerHTML = m.th
-      ? '<img src="'+esc(m.th)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px">'
+      ? '<img src="'+esc(m.th)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px"'
+        + ' onerror="this.parentNode.innerHTML=this.parentNode.getAttribute(\'data-i\')||\'?\'">'
       : esc(ini(m.t));
+    d.setAttribute('data-i', ini(m.t));
     $('#dTitle').textContent=m.t+(m.y?' ('+m.y+')':'');
     $('#dMeta').textContent=[m.q||'',m.st||'',m.c||'',m.n>1?(m.n+' ভার্সন সার্ভারে'):''].filter(Boolean).join('  ·  ');
     $('#dAdded').textContent=m.ts? ('যোগ হয়েছে '+ago(m.ts)+(m.d?' · '+m.d:'')) : (m.d||'');
@@ -460,20 +462,27 @@
   /* A TV remote is not a keyboard: on many boxes / "mouse mode" remotes e.key is
      "Unidentified" and only keyCode (or e.code) is filled in, so match all three. */
   function navKey(e){
-    var k=e.key||'', c=e.keyCode||e.which||0, cd=e.code||'';
-    if(!k || k==='Unidentified') k=cd;
-    if(k==='ArrowLeft'||k==='Left'||c===37) return 'left';
-    if(k==='ArrowUp'||k==='Up'||c===38) return 'up';
-    if(k==='ArrowRight'||k==='Right'||c===39) return 'right';
-    if(k==='ArrowDown'||k==='Down'||c===40) return 'down';
-    if(k==='Enter'||k==='Select'||k==='Accept'||k==='NumpadEnter'||c===13||c===23) return 'ok';
-    if(k==='Escape'||k==='BrowserBack'||k==='GoBack'||c===27||c===8||c===461||c===10009) return 'back';
+    var k=String(e.key||''), c=e.keyCode||e.which||0, cd=String(e.code||'');
+    if(!k || k==='Unidentified' || k==='Dead') k=cd;
+    k=k.replace(/^Arrow/,'').replace(/^Browser/,'').toLowerCase();
+    // Android TV boxes report raw Android key codes (19-22 arrows, 23 OK, 4 back)
+    // instead of the desktop 37-40; Tizen/webOS use their own back codes.
+    if(k==='left'  || c===37 || c===21) return 'left';
+    if(k==='up'    || c===38 || c===19) return 'up';
+    if(k==='right' || c===39 || c===22) return 'right';
+    if(k==='down'  || c===40 || c===20) return 'down';
+    if(k==='enter' || k==='select' || k==='accept' || k==='ok' || k==='numpadenter'
+       || c===13 || c===23 || c===66 || c===32) return 'ok';
+    if(k==='escape' || k==='esc' || k==='goback' || k==='back' || k==='backspace'
+       || k==='xf86back' || c===27 || c===8 || c===4 || c===461 || c===10009 || c===447)
+      return 'back';
     return null;
   }
 
   document.addEventListener('keydown',function(e){
     var a=navKey(e);
     var typing=document.activeElement===qEl;
+    var spaceKey=(e.key===' '||e.key==='Spacebar'||(e.keyCode||e.which)===32);
     if(a==='back'){
       if(typing && (e.key==='Backspace' || e.keyCode===8)){ return; }   // let the input delete
       e.preventDefault(); back(); return;
@@ -488,6 +497,8 @@
     if(!DATA) return;
     if($('#player').classList.contains('on')) return;
     if(typing){
+      // a space belongs to the search box, not to the OK key
+      if(spaceKey) return;
       // hand the remote over to the result cards (and close the TV keyboard)
       if(a==='down'||a==='ok'){
         e.preventDefault();
@@ -589,9 +600,21 @@
     }
     return null;
   }
-  function hoverAt(e){ if(e.clientX||e.clientY) hi(elUnder(e.clientX,e.clientY)); }
-  document.addEventListener('pointermove',hoverAt,{passive:true});
-  document.addEventListener('mousemove',hoverAt,{passive:true});
+  function hoverFrom(e){
+    if(e.clientX||e.clientY) return hi(elUnder(e.clientX,e.clientY));
+    // "mouse mode" remotes and some TV browsers fire hover/click with no coords
+    var el=e.target;
+    while(el && el!==document.body){
+      if(el.classList && (el.classList.contains('card')||el.classList.contains('btn'))) return hi(el);
+      el=el.parentNode;
+    }
+  }
+  ['pointermove','mousemove','mouseover','pointerover','mouseenter'].forEach(function(t){
+    document.addEventListener(t,hoverFrom,{passive:true});
+  });
+  ['pointerdown','mousedown','touchstart'].forEach(function(t){
+    document.addEventListener(t,hoverFrom,{passive:true});
+  });
   document.addEventListener('wheel',function(e){
     var d=e.deltaX||(e.shiftKey?e.deltaY:0);
     if(!d) return;
