@@ -55,7 +55,7 @@
   .card .t{font-size:15px;font-weight:600;line-height:1.25;height:38px;overflow:hidden;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .card .m{color:var(--dim);font-size:12.5px;margin-top:5px}
-  .card:focus,.card.focus{outline:4px solid #fff;outline-offset:3px;transform:scale(1.05);
+  .card:focus,.card.focus,.card:hover{outline:4px solid #fff;outline-offset:3px;transform:scale(1.05);
     box-shadow:0 18px 40px rgba(0,0,0,.65);z-index:5;position:relative}
 
   .card.more{width:132px;display:flex;align-items:center;justify-content:center;
@@ -266,6 +266,7 @@
   }
 
   function paintFocus(){
+    hoverEl=null;
     [].forEach.call(document.querySelectorAll('.card.focus,.btn.focus,.key.focus,.pill.focus'),
       function(e){e.classList.remove('focus');});
     // while the viewer is typing, the caret is the focus - no card highlight
@@ -431,72 +432,150 @@
     if(sentinelOn){ try{ history.back(); return; }catch(e){} }
     closeTopLayer();
   }
+  /* A TV remote is not a keyboard: on many boxes / "mouse mode" remotes e.key is
+     "Unidentified" and only keyCode (or e.code) is filled in, so match all three. */
+  function navKey(e){
+    var k=e.key||'', c=e.keyCode||e.which||0, cd=e.code||'';
+    if(!k || k==='Unidentified') k=cd;
+    if(k==='ArrowLeft'||k==='Left'||c===37) return 'left';
+    if(k==='ArrowUp'||k==='Up'||c===38) return 'up';
+    if(k==='ArrowRight'||k==='Right'||c===39) return 'right';
+    if(k==='ArrowDown'||k==='Down'||c===40) return 'down';
+    if(k==='Enter'||k==='Select'||k==='Accept'||k==='NumpadEnter'||c===13||c===23) return 'ok';
+    if(k==='Escape'||k==='BrowserBack'||k==='GoBack'||c===27||c===8||c===461||c===10009) return 'back';
+    return null;
+  }
+
   document.addEventListener('keydown',function(e){
-    var k=e.key, code=e.keyCode;
+    var a=navKey(e);
     var typing=document.activeElement===qEl;
-    if(k==='Escape' || k==='Backspace' || code===461 || code===10009){
-      if(typing && k==='Backspace'){ return; }   // let the input handle deletion
+    if(a==='back'){
+      if(typing && (e.key==='Backspace' || e.keyCode===8)){ return; }   // let the input delete
       e.preventDefault(); back(); return;
+    }
+    if(!a){
+      // desktop nicety: "s" or "/" jumps into the search box
+      if(!typing && mode==='home' && DATA && (e.key==='s'||e.key==='/')){
+        e.preventDefault(); qEl.focus(); qEl.select();
+      }
+      return;
     }
     if(!DATA) return;
     if($('#player').classList.contains('on')) return;
     if(typing){
-      // hand the remote's d-pad over to the result cards (and close the TV keyboard)
-      if(k==='ArrowDown'||k==='Enter'){
+      // hand the remote over to the result cards (and close the TV keyboard)
+      if(a==='down'||a==='ok'){
         e.preventDefault();
         var first=$('#resultsList .card');
         if(first){ qEl.blur(); mode='search'; focusCol=0; paintFocus();
           first.scrollIntoView({block:'nearest'}); }
+        return;
       }
-      return;
+      // an empty box must not swallow the d-pad (browsers often autofocus the input)
+      if(!qEl.value.trim()){ qEl.blur(); typing=false; }
+      else return;
     }
     if(detailOpen){
       var n=detailBtns.length;
-      if(k==='ArrowRight'){ detailFocus=(detailFocus+1)%n; e.preventDefault(); paintFocus(); }
-      else if(k==='ArrowLeft'){ detailFocus=(detailFocus-1+n)%n; e.preventDefault(); paintFocus(); }
-      else if(k==='Enter'){ e.preventDefault(); var b=detailBtns[detailFocus]; if(b) b.click(); }
+      if(a==='right'){ detailFocus=(detailFocus+1)%n; e.preventDefault(); paintFocus(); }
+      else if(a==='left'){ detailFocus=(detailFocus-1+n)%n; e.preventDefault(); paintFocus(); }
+      else if(a==='ok'){ e.preventDefault(); var b=detailBtns[detailFocus]; if(b) b.click(); }
+      else if(a==='down'||a==='up'){ e.preventDefault(); }
       return;
     }
     if(mode==='search'){
       var scards=[].slice.call($('#resultsList').children).filter(function(x){return x.classList.contains('card');});
-      if(!scards.length){ if(k==='ArrowUp'){ e.preventDefault(); qEl.focus(); } return; }
+      if(!scards.length){ if(a==='up'){ e.preventDefault(); qEl.focus(); } return; }
       var scol=Math.max(1,Math.round($('#resultsList').clientWidth/scards[0].offsetWidth));
-      if(k==='ArrowRight'){ focusCol=Math.min(scards.length-1,focusCol+1); e.preventDefault(); paintFocus(); }
-      else if(k==='ArrowLeft'){ focusCol=Math.max(0,focusCol-1); e.preventDefault(); paintFocus(); }
-      else if(k==='ArrowDown'){ focusCol=Math.min(scards.length-1,focusCol+scol); e.preventDefault(); paintFocus(); }
-      else if(k==='ArrowUp'){
+      if(a==='right'){ focusCol=Math.min(scards.length-1,focusCol+1); e.preventDefault(); paintFocus(); }
+      else if(a==='left'){ focusCol=Math.max(0,focusCol-1); e.preventDefault(); paintFocus(); }
+      else if(a==='down'){ focusCol=Math.min(scards.length-1,focusCol+scol); e.preventDefault(); paintFocus(); }
+      else if(a==='up'){
         e.preventDefault();
         if(focusCol-scol<0){ qEl.focus(); } else { focusCol=Math.max(0,focusCol-scol); paintFocus(); }
       }
-      else if(k==='Enter'){ e.preventDefault(); var sit=scards[focusCol]&&scards[focusCol].__item; if(sit) openDetail(sit); }
+      else if(a==='ok'){ e.preventDefault(); var sit=scards[focusCol]&&scards[focusCol].__item; if(sit) openDetail(sit); }
       return;
     }
     if(mode==='home'){
       var r=rows[focusRow]; if(!r) return;
-      if(k==='s'||k==='S'||k==='/' ){ e.preventDefault(); qEl.focus(); qEl.select(); return; }
-      if(k==='ArrowUp' && focusRow===0){ e.preventDefault(); qEl.focus(); return; }
-      if(k==='ArrowRight'){ focusCol=Math.min(r.cards.length-1,focusCol+1); e.preventDefault(); paintFocus(); }
-      else if(k==='ArrowLeft'){ focusCol=Math.max(0,focusCol-1); e.preventDefault(); paintFocus(); }
-      else if(k==='ArrowDown'){ if(focusRow<rows.length-1){focusRow++; focusCol=Math.min(focusCol,rows[focusRow].cards.length-1);} e.preventDefault(); paintFocus(); }
-      else if(k==='ArrowUp'){ if(focusRow>0){focusRow--; focusCol=Math.min(focusCol,rows[focusRow].cards.length-1);} e.preventDefault(); paintFocus(); }
-      else if(k==='Enter'){
+      if(a==='up' && focusRow===0){ e.preventDefault(); qEl.focus(); return; }
+      if(a==='right'){ focusCol=Math.min(r.cards.length-1,focusCol+1); e.preventDefault(); paintFocus(); }
+      else if(a==='left'){ focusCol=Math.max(0,focusCol-1); e.preventDefault(); paintFocus(); }
+      else if(a==='down'){ if(focusRow<rows.length-1){ focusRow++; focusCol=Math.min(focusCol,rows[focusRow].cards.length-1); } e.preventDefault(); paintFocus(); }
+      else if(a==='up'){ if(focusRow>0){ focusRow--; focusCol=Math.min(focusCol,rows[focusRow].cards.length-1); } e.preventDefault(); paintFocus(); }
+      else if(a==='ok'){
         e.preventDefault();
         var c=r.cards[focusCol]; if(!c) return;
         if(c.__more) openGrid(byCat[c.__more.key]||[],c.__more.name);
-        else openDetail(c.__item);
+        else if(c.__item) openDetail(c.__item);
       }
       return;
     }
     if(mode==='grid'){
       var cards=[].slice.call($('#gridList').children);
+      if(!cards.length) return;
       var gcols=Math.max(1,Math.round($('#gridList').clientWidth/cards[0].offsetWidth));
-      if(k==='ArrowRight'){ focusCol=Math.min(cards.length-1,focusCol+1); e.preventDefault(); paintFocus(); }
-      else if(k==='ArrowLeft'){ focusCol=Math.max(0,focusCol-1); e.preventDefault(); paintFocus(); }
-      else if(k==='ArrowDown'){ focusCol=Math.min(cards.length-1,focusCol+gcols); e.preventDefault(); paintFocus(); }
-      else if(k==='ArrowUp'){ focusCol=Math.max(0,focusCol-gcols); e.preventDefault(); paintFocus(); }
-      else if(k==='Enter'){ e.preventDefault(); var it=cards[focusCol]&&cards[focusCol].__item; if(it) openDetail(it); }
+      if(a==='right'){ focusCol=Math.min(cards.length-1,focusCol+1); e.preventDefault(); paintFocus(); }
+      else if(a==='left'){ focusCol=Math.max(0,focusCol-1); e.preventDefault(); paintFocus(); }
+      else if(a==='down'){ focusCol=Math.min(cards.length-1,focusCol+gcols); e.preventDefault(); paintFocus(); }
+      else if(a==='up'){ focusCol=Math.max(0,focusCol-gcols); e.preventDefault(); paintFocus(); }
+      else if(a==='ok'){ e.preventDefault(); var it=cards[focusCol]&&cards[focusCol].__item; if(it) openDetail(it); }
     }
-  });
+  }, true);
+
+  /* ---- remotes that behave like a mouse pointer ----
+     Some TV browsers turn the d-pad into cursor movement and swallow the keys.
+     Then the cursor itself picks the card: hovering highlights it and a click opens
+     it, and the horizontal wheel scrolls the row the cursor is over. */
+  var hoverEl=null;
+  function clearHi(){
+    [].forEach.call(document.querySelectorAll('.card.focus,.btn.focus'),
+      function(n){ n.classList.remove('focus'); });
+  }
+  function hi(el){
+    if(el===hoverEl) return;
+    hoverEl=el;
+    clearHi();
+    if(!el) return;
+    el.classList.add('focus');
+    var i;
+    if(el.classList.contains('btn')){
+      i=detailBtns.indexOf(el); if(i>=0) detailFocus=i;
+      return;
+    }
+    if(detailOpen) return;
+    if(mode==='home'){
+      for(var ri=0;ri<rows.length;ri++){
+        i=rows[ri].cards.indexOf(el);
+        if(i>=0){ focusRow=ri; focusCol=i; return; }
+      }
+    } else if(mode==='search'){
+      i=[].indexOf.call($('#resultsList').children, el); if(i>=0) focusCol=i;
+    } else if(mode==='grid'){
+      i=[].indexOf.call($('#gridList').children, el); if(i>=0) focusCol=i;
+    }
+  }
+  function elUnder(x,y){
+    var el=document.elementFromPoint(x,y);
+    while(el && el!==document.body){
+      if(el.classList && (el.classList.contains('card')||el.classList.contains('btn'))) return el;
+      el=el.parentNode;
+    }
+    return null;
+  }
+  function hoverAt(e){ if(e.clientX||e.clientY) hi(elUnder(e.clientX,e.clientY)); }
+  document.addEventListener('pointermove',hoverAt,{passive:true});
+  document.addEventListener('mousemove',hoverAt,{passive:true});
+  document.addEventListener('wheel',function(e){
+    var d=e.deltaX||(e.shiftKey?e.deltaY:0);
+    if(!d) return;
+    var el=document.elementFromPoint(e.clientX||0,e.clientY||0);
+    while(el && el!==document.body && !(el.classList && el.classList.contains('track'))) el=el.parentNode;
+    if(el && el.classList && el.classList.contains('track')){
+      el.scrollLeft+=d; e.preventDefault();
+    }
+  },{passive:false});
 
   /* ---------------- controls ---------------- */
   var qTimer=null;
@@ -532,6 +611,8 @@
       byCat={}; ITEMS.forEach(function(m){ (byCat[m.c]=byCat[m.c]||[]).push(m); });
       latest=ITEMS.slice(0,60);
       buildHome();
+      if(document.activeElement===qEl) qEl.blur();
+      paintFocus();
       $('#stamp').textContent=d.count.toLocaleString()+' টাইটেল · '+new Date(d.generatedAt).toLocaleDateString('bn-BD');
     }).catch(function(err){
       $('#home').innerHTML='<div class="empty">ক্যাটালগ লোড হয়নি: '+esc(err.message)+'</div>';
