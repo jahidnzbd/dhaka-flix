@@ -186,7 +186,7 @@
   "use strict";
   var $=function(s){return document.querySelector(s)};
   var DATA=null, ITEMS=[], byCat={}, latest=[];
-  var LIVE=[], CIRCLE=[], SITES=[
+  var LIVE=[], CIRCLE=[], CIRCLEITEMS=[], CTGITEMS=[], SITES=[
     {t:'CTGMovies', q:'সাইট', c:'বাইরের সাইট', ext:'https://ctgmovies.com/',
      d:'মুভি · সিরিজ · লাইভ'},
     {t:'Circle FTP', q:'সাইট', c:'বাইরের সাইট', ext:'http://new.circleftp.net/',
@@ -246,6 +246,8 @@
     var home=$('#home'); home.innerHTML=''; rows=[];
     var defs=[];
     if(LIVE.length) defs.push({name:'লাইভ টিভি', items:LIVE, sub:LIVE.length+' চ্যানেল'});
+    if(CIRCLEITEMS.length) defs.push({name:'Circle FTP · নতুন', items:CIRCLEITEMS, sub:CIRCLEITEMS.length+' টাইটেল'});
+    if(CTGITEMS.length) defs.push({name:'CTG Movies', items:CTGITEMS, sub:CTGITEMS.length+' টাইটেল'});
     if(CIRCLE.length) defs.push({name:'Circle FTP (ফোল্ডার)', items:CIRCLE, sub:CIRCLE.length+' ফোল্ডার'});
     defs.push({name:'সদ্য যোগ হয়েছে', items:latest.slice(0,30), sub:'নতুন আগে'});
     (DATA.categories||[]).forEach(function(c){
@@ -364,7 +366,7 @@
   function runSearch(){
     var q=qEl.value.trim().toLowerCase();
     if(!q) return [];
-    return ITEMS.concat(LIVE).filter(function(m){
+    return ITEMS.concat(LIVE).concat(CIRCLEITEMS).concat(CTGITEMS).filter(function(m){
       return (m.t+' '+m.y+' '+m.q+' '+m.c).toLowerCase().indexOf(q)>=0;
     });
   }
@@ -626,20 +628,37 @@
 
   /* ---------------- boot ---------------- */
   function boot(){
-    fetch('live.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(L){
-      LIVE=(L.channels||[]).map(function(a){
-        return {t:a[0],c:'লাইভ · '+a[1],u:a[4],live:true,th:a[5]||'',q:'LIVE',
-                d:'BAS Network · লাইভ টিভি', ts:0, y:a[1], st:'', n:1, ext:''};
-      });
-    }).catch(function(){}).then(function(){
-    return fetch('circle.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(C){
-      CIRCLE=(C.items||[]).map(function(a){
-        return {t:a[0],c:a[2]||'Circle FTP',y:a[2]||'',q:'ফোল্ডার',ext:a[1],
-                d:'Circle FTP · ফোল্ডার লিংক', ts:0, u:'', st:'', n:1, th:''};
-      });
-    }).catch(function(){});
-    }).then(function(){
-    return fetch('movies.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+    function J(p){ return fetch(p,{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;}); }
+    Promise.all([J('live.json'),J('circle.json'),J('circle-items.json'),J('ctg.json'),J('movies.json')])
+    .then(function(res){
+      var L=res[0], C=res[1], CI=res[2], T=res[3], d=res[4];
+
+      if(L && L.channels){
+        LIVE=L.channels.map(function(a){
+          return {t:a[0],c:'লাইভ · '+a[1],u:a[3],live:true,th:a[5]||'',q:'LIVE',
+                  d:'BAS Network · লাইভ টিভি', ts:0, y:a[1], st:'', n:1, ext:''};
+        });
+      }
+      if(C && C.items){
+        CIRCLE=C.items.map(function(a){
+          return {t:a[0],c:a[2]||'Circle FTP',y:a[2]||'',q:'ফোল্ডার',ext:a[1],
+                  d:'Circle FTP · ফোল্ডার', ts:0, u:'', st:'', n:1, th:''};
+        });
+      }
+      if(CI && CI.items){
+        CIRCLEITEMS=CI.items.map(function(a){
+          return {t:a[0],y:a[1],q:a[2]||'Circle',c:'Circle · '+(a[3]||'FTP'),u:a[4],
+                  th:a[5]||'',ts:a[6]||0,n:1,st:'',d:'Circle FTP',e:''};
+        });
+      }
+      if(T && T.items){
+        CTGITEMS=T.items.map(function(a){
+          return {t:a[0],y:a[1],q:'CTG',c:'CTG · '+(a[3]||'Movies'),u:a[4],
+                  th:a[5]||'',ts:0,n:1,st:'',d:'CTGMovies',e:''};
+        });
+      }
+      if(!d || !d.movies){ throw new Error('movies.json'); }
+
       DATA=d;
       ITEMS=d.movies.map(function(a){
         return {t:a[0],y:a[1],q:a[2],c:a[3],u:a[4],st:a[5],d:a[6],ts:a[7],n:a[8],e:a[9],
@@ -651,8 +670,8 @@
       buildHome();
       if(document.activeElement===qEl) qEl.blur();
       paintFocus();
-      $('#stamp').textContent=d.count.toLocaleString()+' টাইটেল · '+new Date(d.generatedAt).toLocaleDateString('bn-BD');
-    });
+      var extra=(LIVE.length+CIRCLEITEMS.length+CTGITEMS.length);
+      $('#stamp').textContent=d.count.toLocaleString()+' টাইটেল · '+extra+' BDIX · '+new Date(d.generatedAt).toLocaleDateString('bn-BD');
     }).catch(function(err){
       $('#home').innerHTML='<div class="empty">ক্যাটালগ লোড হয়নি: '+esc(err.message)+'</div>';
     });

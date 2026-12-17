@@ -45,6 +45,14 @@ try {
     $circ = Invoke-Native 'python' @('circle.py')
     Write-Log ("circle: " + ($circ.out -replace "`r?`n", ' | '))
 
+    # the two BDIX catalogues are heavy crawls: refresh them every 6 hours
+    if ((Get-Date).Hour % 6 -eq 0) {
+        $ci = Invoke-Native 'python' @('circle_catalog.py', '1200')
+        Write-Log ("circle catalogue: " + ($ci.out -replace "`r?`n", ' | '))
+        $ct = Invoke-Native 'python' @('ctg_catalog.py', '12')
+        Write-Log ("ctg catalogue: " + ($ct.out -replace "`r?`n", ' | '))
+    }
+
     $changes = Invoke-Native 'git' @('status', '--porcelain', 'docs')
     if (-not $changes.out) {
         Write-Log 'no changes'
