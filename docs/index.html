@@ -228,7 +228,7 @@
       + (m.th?'<img src="'+esc(m.th)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'')
       + (isNew(m.ts)?'<span class="badge new">NEW</span>':'')
       + (m.q?'<span class="badge">'+esc(m.q)+'</span>':'')
-      + '<b style="position:relative;z-index:2">'+esc(ini(m.t))+'</b></div>'
+      + (m.th?'':'<b style="position:relative;z-index:2">'+esc(ini(m.t))+'</b>')+'</div>'
       + '<div class="txt"><div class="t">'+esc(m.t)+'</div>'
       + '<div class="m">'+esc(m.y||'—')+(m.n>1?' · '+m.n+' ভার্সন':'')+'</div></div>';
     b.__item=m;
