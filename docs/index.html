@@ -165,7 +165,7 @@
     <div class="qbox"><span>🔍</span><span id="qText"></span><span class="caret"></span>
       <span style="flex:1"></span><span style="color:var(--dim);font-size:15px" id="qCount"></span></div>
     <div class="keys" id="keys"></div>
-    <div class="hint">রিমোটের তীরচিহ্ন দিয়ে অক্ষর বেছে নিন, OK চাপুন। ব্রাউজারে কিবোর্ড থাকলে সরাসরি টাইপও করা যাবে। Back চাপলে বন্ধ হবে।</div>
+    <div class="hint">রিমোটের তীরচিহ্ন দিয়ে অক্ষর বেছে নিন, OK চাপুন। টাইপ শেষে ‘ফলাফল’ বেছে নিন। Back চাপলে বন্ধ হবে।</div>
     <div class="grid" id="results" style="margin-top:26px"></div>
   </div>
 </div>
@@ -258,7 +258,7 @@
         more.innerHTML='<div style="padding:20px 14px;text-align:center">'
           + '<div style="font-size:34px;line-height:1">›</div><div style="font-size:15px;margin-top:10px">সব দেখুন</div></div>';
         more.__more={key:d.key,name:d.name};
-        more.addEventListener('click',function(){ openGrid(d.key,d.name); });
+        more.addEventListener('click',function(){ openGrid(byCat[d.key]||[],d.name); });
         track.appendChild(more); cards.push(more);
       }
       sec.appendChild(track);
@@ -289,12 +289,11 @@
   }
 
   /* ---------------- grid ---------------- */
-  function openGrid(key,name){
-    mode='grid'; gridKey=key; focusCol=0; gridShown=0;
-    var list = key ? (byCat[key]||[]) : latest;
-    gridItems=list;
+  function openGrid(list,name){
+    mode='grid'; gridKey=null; focusCol=0; gridShown=0;
+    gridItems=list||latest;
     $('#gridTitle').textContent=name;
-    $('#gridCount').textContent=list.length+' টাইটেল · নতুন আগে';
+    $('#gridCount').textContent=gridItems.length+' টাইটেল · নতুন আগে';
     $('#gridList').innerHTML='';
     $('#layerGrid').classList.add('on');
     moreGrid(); paintFocus();
@@ -329,7 +328,7 @@
   function closeDetail(){ detailOpen=false; $('#layerDetail').classList.remove('on'); paintFocus(); }
 
   /* ---------------- search ---------------- */
-  var LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat('0123456789'.split('')).concat(['⌫','Clear','খুঁজুন']);
+  var LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat('0123456789'.split('')).concat(['⌫','Clear','ফলাফল']);
   function openSearch(){
     searchOpen=true; query=''; searchFocus=0;
     $('#layerSearch').classList.add('on');
@@ -347,20 +346,29 @@
   function pressKey(k){
     if(k==='⌫') query=query.slice(0,-1);
     else if(k==='Clear') query='';
-    else if(k==='খুঁজুন'){ closeSearch(); return; }
+    else if(k==='ফলাফল'){
+      var res=runSearch();
+      if(!res.length) return;
+      searchOpen=false; $('#layerSearch').classList.remove('on');
+      openGrid(res,'খোঁজ: '+(query||'সব')); return;
+    }
     else if(query.length<28) query+=k.toLowerCase();
     renderResults(); paintFocus();
   }
+  function runSearch(){
+    var q=query.trim().toLowerCase();
+    if(!q) return [];
+    return ITEMS.filter(function(m){
+      return (m.t+' '+m.y+' '+m.q+' '+m.c).toLowerCase().indexOf(q)>=0;
+    });
+  }
   function renderResults(){
     $('#qText').textContent=query||'';
-    var q=query.trim().toLowerCase();
-    var res = q ? ITEMS.filter(function(m){
-      return (m.t+' '+m.y+' '+m.q+' '+m.c).toLowerCase().indexOf(q)>=0;
-    }) : [];
-    $('#qCount').textContent = q ? res.length+' ফলাফল' : 'টাইপ করুন…';
+    var res = runSearch();
+    $('#qCount').textContent = query.trim() ? res.length+' ফলাফল' : 'টাইপ করুন…';
     var box=$('#results'); box.innerHTML='';
     res.slice(0,60).forEach(function(m){ box.appendChild(cardEl(m)); });
-    if(q && !res.length) box.innerHTML='<div class="empty">কিছু পাওয়া যায়নি।</div>';
+    if(query.trim() && !res.length) box.innerHTML='<div class="empty">কিছু পাওয়া যায়নি।</div>';
   }
 
   /* ---------------- player ---------------- */
@@ -417,7 +425,7 @@
       else if(k==='Enter'){
         e.preventDefault();
         var c=r.cards[focusCol]; if(!c) return;
-        if(c.__more) openGrid(c.__more.key,c.__more.name);
+        if(c.__more) openGrid(byCat[c.__more.key]||[],c.__more.name);
         else openDetail(c.__item);
       }
       return;
@@ -438,7 +446,7 @@
   $('#dPlay').addEventListener('click',function(){ play(detailItem); });
   $('#dAll').addEventListener('click',function(){
     var m=detailItem; if(!m) return;
-    closeDetail(); openGrid(m.c,m.c);
+    closeDetail(); openGrid(byCat[m.c]||[],m.c);
   });
   $('#dClose').addEventListener('click',closeDetail);
   $('#pErrClose').addEventListener('click',stopPlay);
