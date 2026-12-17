@@ -46,6 +46,7 @@
   .card .art{position:relative;width:100%;aspect-ratio:2/3;display:flex;align-items:center;
     justify-content:center;font-weight:800;font-size:42px;color:#fff;text-shadow:0 4px 16px rgba(0,0,0,.6)}
   .card .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 48%,rgba(0,0,0,.7))}
+  .card .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
   .card .art b{position:relative;z-index:1}
   .badge{position:absolute;z-index:2;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;
     background:rgba(0,0,0,.66);border:1px solid rgba(255,255,255,.16);top:8px;right:8px}
@@ -223,9 +224,10 @@
     var p=PAL[hash(m.t)%PAL.length];
     b.innerHTML=
       '<div class="art" style="background:linear-gradient(150deg,'+p[0]+','+p[1]+')">'
+      + (m.th?'<img src="'+esc(m.th)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">':'')
       + (isNew(m.ts)?'<span class="badge new">NEW</span>':'')
       + (m.q?'<span class="badge">'+esc(m.q)+'</span>':'')
-      + '<b>'+esc(ini(m.t))+'</b></div>'
+      + '<b style="position:relative;z-index:2">'+esc(ini(m.t))+'</b></div>'
       + '<div class="txt"><div class="t">'+esc(m.t)+'</div>'
       + '<div class="m">'+esc(m.y||'—')+(m.n>1?' · '+m.n+' ভার্সন':'')+'</div></div>';
     b.__item=m;
@@ -315,7 +317,11 @@
   function openDetail(m){
     detailOpen=true; detailItem=m;
     var p=PAL[hash(m.t)%PAL.length];
-    var d=$('#dPoster'); d.textContent=ini(m.t); d.style.background='linear-gradient(150deg,'+p[0]+','+p[1]+')';
+    var d=$('#dPoster');
+    d.style.background='linear-gradient(150deg,'+p[0]+','+p[1]+')';
+    d.innerHTML = m.th
+      ? '<img src="'+esc(m.th)+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:14px">'
+      : esc(ini(m.t));
     $('#dTitle').textContent=m.t+(m.y?' ('+m.y+')':'');
     $('#dMeta').textContent=[m.q||'',m.st||'',m.c||'',m.n>1?(m.n+' ভার্সন সার্ভারে'):''].filter(Boolean).join('  ·  ');
     $('#dAdded').textContent=m.ts? ('যোগ হয়েছে '+ago(m.ts)+(m.d?' · '+m.d:'')) : (m.d||'');
@@ -456,7 +462,8 @@
     fetch('movies.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
       DATA=d;
       ITEMS=d.movies.map(function(a){
-        return {t:a[0],y:a[1],q:a[2],c:a[3],u:a[4],st:a[5],d:a[6],ts:a[7],n:a[8],e:a[9]};
+        return {t:a[0],y:a[1],q:a[2],c:a[3],u:a[4],st:a[5],d:a[6],ts:a[7],n:a[8],e:a[9],
+                p:a[10]||'', th:a[11]||''};
       });
       ITEMS.sort(function(x,y){return (y.ts||0)-(x.ts||0);});
       byCat={}; ITEMS.forEach(function(m){ (byCat[m.c]=byCat[m.c]||[]).push(m); });

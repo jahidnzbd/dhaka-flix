@@ -18,6 +18,7 @@ import os
 import re
 import sys
 import time
+import hashlib
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -29,6 +30,19 @@ MEDIA_EXT = {
     ".mpg", ".mpeg", ".wmv", ".flv", ".divx", ".ogv", ".3gp",
 }
 SKIP_DIR = {"_h5ai", "@eadir", "$recycle.bin", "system volume information"}
+
+IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"}
+POSTER_HINTS = ("a_al_", "poster", "folder", "cover", "thumb", "fanart", "backdrop",
+                "landscape", "movie", "front")
+
+
+def is_poster_name(name: str) -> bool:
+    low = name.lower()
+    stem = os.path.splitext(low)[0]
+    if any(h in stem for h in POSTER_HINTS):
+        return True
+    # a lone image next to the video is almost always its artwork
+    return stem in ("1", "image", "img", "pic", "art", "artwork")
 
 ROW_RE = re.compile(
     r'<tr><td class="fb-i">.*?<a href="([^"]+)">([^<]*)</a></td>'
@@ -149,6 +163,14 @@ def crawl(root: str, cache: Cache, workers: int, max_depth: int,
                             nxt.append((child_url, depth + 1, child_trail))
                     else:
                         ext = os.path.splitext(name)[1].lower()
+                        if ext in IMAGE_EXT and is_poster_name(name):
+                            files.append({
+                                "name": name, "url": child_url, "path": child_trail,
+                                "depth": depth, "date": row["date"],
+                                "sizeText": row["size"], "size": parse_size(row["size"]),
+                                "ext": ext.lstrip("."), "kind": "image",
+                            })
+                            continue
                         if ext not in MEDIA_EXT:
                             continue
                         files.append({
@@ -160,6 +182,7 @@ def crawl(root: str, cache: Cache, workers: int, max_depth: int,
                             "sizeText": row["size"],
                             "size": parse_size(row["size"]),
                             "ext": ext.lstrip("."),
+                            "kind": "video",
                         })
         if verbose:
             print(f"  depth {level[0][1]}: {len(level)} folders, files so far {len(files)}", flush=True)
@@ -370,8 +393,13 @@ def build(files: list[dict], root: str) -> list[dict]:
 
     movies = []
     for parent, items in groups.items():
+        images = [i for i in items if i.get("kind") == "image"]
+        items = [i for i in items if i.get("kind") != "image"]
+        if not items:
+            continue
         items.sort(key=lambda x: x["size"], reverse=True)
         main = items[0]
+        poster = pick_poster(images)
         folder_name = parent.rsplit("/", 1)[-1]
         meta = normalise(folder_name if folder_name else main["name"])
         if len(items) == 1 and (not meta["title"] or len(meta["title"]) < 2
@@ -400,6 +428,7 @@ def build(files: list[dict], root: str) -> list[dict]:
             "sizeText": main["sizeText"],
             "date": md,
             "ts": mtime,
+            "poster": poster,
             "streams": [{"file": i["name"], "url": i["url"], "size": i["size"]} for i in items],
         })
 
@@ -407,6 +436,29 @@ def build(files: list[dict], root: str) -> list[dict]:
     # newest first, then A-Z (url tie-break keeps output byte-stable)
     movies.sort(key=lambda m: (-m["ts"], m["sortTitle"], m["url"]))
     return movies
+
+
+def pick_poster(images: list[dict]) -> str:
+    """Best artwork file in a movie folder, as a server URL ('' when none)."""
+    if not images:
+        return ""
+
+    def rank(img):
+        low = img["name"].lower()
+        score = 0
+        if "a_al_" in low:
+            score += 50
+        if "poster" in low:
+            score += 40
+        if "folder" in low or "cover" in low:
+            score += 30
+        if "thumb" in low:
+            score += 20
+        if "fanart" in low or "backdrop" in low or "landscape" in low:
+            score -= 30  # wide art, poor fit for a portrait card
+        return (score, -img["size"])
+
+    return sorted(images, key=rank, reverse=True)[0]["url"]
 
 
 def dedupe(movies: list[dict]) -> list[dict]:
@@ -427,6 +479,93 @@ def is_year_bucket(sub: str) -> bool:
     """Folders like '(2013)', '1995 & Before', '(2013) 1080p' are year buckets, not genres."""
     s = sub.strip()
     return bool(re.match(r"^[\s(]*\d{4}", s)) or "& before" in s.lower()
+
+
+def mirror_posters(movies: list[dict], out_dir: str, per_cat: int = 80,
+                   latest_n: int = 40, width: int = 240, workers: int = 8) -> int:
+    """Download artwork for the cards people actually see, shrink it, store it in
+    docs/thumbs. The TV page is https, so http artwork cannot be hot-linked."""
+    try:
+        from PIL import Image
+        import io as _io
+    except Exception as e:  # noqa: BLE001
+        print(f"  thumbs skipped: Pillow missing ({e})")
+        return 0
+
+    thumb_dir = os.path.join(out_dir, "thumbs")
+    os.makedirs(thumb_dir, exist_ok=True)
+
+    featured = movies[:latest_n]
+    seen = set(m["url"] for m in featured)
+    per: dict[str, int] = {}
+    for m in movies:
+        c = m["category"]
+        if per.get(c, 0) >= per_cat:
+            continue
+        if m["url"] in seen or not m.get("poster"):
+            continue
+        per[c] = per.get(c, 0) + 1
+        featured.append(m)
+        seen.add(m["url"])
+
+    wanted = [m for m in featured if m.get("poster")]
+    have = {f for f in os.listdir(thumb_dir) if f.endswith(".jpg")}
+
+    def name_for(m):
+        return hashlib.sha1(m["poster"].encode("utf-8")).hexdigest()[:16] + ".jpg"
+
+    todo = [m for m in wanted if name_for(m) not in have]
+
+    def one(m):
+        fn = name_for(m)
+        path = os.path.join(thumb_dir, fn)
+        try:
+            req = urllib.request.Request(m["poster"], headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                raw = r.read()
+            im = Image.open(_io.BytesIO(raw)).convert("RGB")
+            w, h = im.size
+            if not h:
+                return None
+            target_h = int(width * 3 / 2)
+            scale = max(width / w, target_h / h)
+            im = im.resize((max(1, int(w * scale + .5)), max(1, int(h * scale + .5))), Image.LANCZOS)
+            left = (im.size[0] - width) // 2
+            top = (im.size[1] - target_h) // 2
+            im = im.crop((left, top, left + width, top + target_h))
+            im.save(path, "JPEG", quality=78, optimize=True, progressive=True)
+            return fn
+        except Exception:  # noqa: BLE001
+            return None
+
+    got = {}
+    if todo:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futs = {pool.submit(one, m): m for m in todo}
+            for fut in as_completed(futs):
+                fn = fut.result()
+                if fn:
+                    got[futs[fut]["url"]] = fn
+
+    keep = set()
+    for m in wanted:
+        fn = name_for(m)
+        if os.path.exists(os.path.join(thumb_dir, fn)):
+            m["thumb"] = f"thumbs/{fn}"
+            keep.add(fn)
+        else:
+            m["thumb"] = ""
+
+    # prune artwork that dropped out of the featured window, keeps the repo small
+    removed = 0
+    for fn in have - keep:
+        try:
+            os.remove(os.path.join(thumb_dir, fn))
+            removed += 1
+        except OSError:
+            pass
+    print(f"  thumbs: {len(got)} new, {len(keep)} kept, {removed} pruned", flush=True)
+    return len(keep)
 
 
 def slugify(text: str) -> str:
@@ -471,6 +610,10 @@ def main():
     ap.add_argument("--include", default="", help="comma separated root folder filters")
     ap.add_argument("--no-cache", action="store_true")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--thumbs-per-cat", type=int, default=300,
+                    help="mirror artwork for the newest N titles per category (0 = off)")
+    ap.add_argument("--thumbs-latest", type=int, default=60,
+                    help="always mirror artwork for the newest N titles overall")
     ap.add_argument("--allow-shrink", action="store_true",
                     help="publish even if the catalogue lost more than 20%% of its titles")
     args = ap.parse_args()
@@ -487,6 +630,9 @@ def main():
     files, errors = crawl(args.root, cache, args.workers, args.max_depth, include,
                           verbose=not args.quiet)
     movies = build(files, args.root)
+    if args.thumbs_per_cat > 0:
+        mirror_posters(movies, out_dir, per_cat=args.thumbs_per_cat,
+                       latest_n=args.thumbs_latest)
 
     os.makedirs(out_dir, exist_ok=True)
     gen = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -497,7 +643,7 @@ def main():
         cats[m["category"]] = cats.get(m["category"], 0) + 1
     compact = [[m["title"], m["year"], m["quality"], m["category"],
                 m["url"], m["sizeText"], m["date"], m["ts"], m.get("versions", 1),
-                m["ext"]] for m in movies]
+                m["ext"], m.get("poster", ""), m.get("thumb", "")] for m in movies]
     payload = {
         "generatedAt": gen,
         "root": args.root,
@@ -557,3 +703,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
