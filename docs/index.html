@@ -278,7 +278,11 @@
       return;
     }
     if(mode==='home' && rows[focusRow] && rows[focusRow].cards[focusCol]){
-      var c=rows[focusRow].cards[focusCol]; c.classList.add('focus'); scrollIntoRow(rows[focusRow].track,c); if(document.activeElement!==c) c.focus({preventScroll:true});
+      var c=rows[focusRow].cards[focusCol]; c.classList.add('focus'); scrollIntoRow(rows[focusRow].track,c);
+      if(document.activeElement!==c) c.focus({preventScroll:true});
+      // rows sit below the sticky header: bring the highlight into view vertically
+      var b=c.getBoundingClientRect();
+      if(b.top<76 || b.bottom>window.innerHeight-12) c.scrollIntoView({block:'nearest',inline:'nearest'});
     }
     if(mode==='grid'){
       var cards=[].slice.call($('#gridList').children);
