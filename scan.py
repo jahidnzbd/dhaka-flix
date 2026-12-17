@@ -519,8 +519,9 @@ def main():
         "errors": errors[:20],
         "seconds": round(time.time() - t0, 1),
     }
-    with open(os.path.join(out_dir, "stats.json"), "w", encoding="utf-8") as f:
-        json.dump(stats, f, ensure_ascii=False, indent=2)
+    if not unchanged:
+        with open(os.path.join(out_dir, "stats.json"), "w", encoding="utf-8") as f:
+            json.dump(stats, f, ensure_ascii=False, indent=2)
     cache.save()
 
     print(json.dumps(stats, ensure_ascii=False))
