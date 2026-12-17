@@ -88,14 +88,13 @@
 
   /* ---------- search ---------- */
   .searchwrap{max-width:1080px;margin:0 auto;padding:40px}
-  .qbox{display:flex;align-items:center;gap:14px;background:#0e1319;border:1px solid #263140;
-    border-radius:14px;padding:16px 20px;font-size:26px;min-height:64px}
-  .qbox .caret{width:2px;height:26px;background:var(--accent);animation:blink 1s steps(2) infinite}
-  @keyframes blink{50%{opacity:0}}
-  .keys{display:grid;grid-template-columns:repeat(10,1fr);gap:9px;margin:22px 0 8px}
-  .key{padding:13px 0;text-align:center;background:#121821;border:1px solid #222c39;
-    border-radius:9px;font-size:19px;font-weight:600}
-  .key:focus,.key.focus{outline:4px solid #fff;outline-offset:2px;background:#1b2430}
+  .searchbar{flex:1;max-width:720px;display:flex;align-items:center;gap:12px;
+    background:#0e1319;border:1px solid #263140;border-radius:13px;padding:12px 18px}
+  .searchbar:focus-within{border-color:#3d5168;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+  .searchbar input{flex:1;background:transparent;border:0;outline:0;color:var(--txt);
+    font-size:20px;font-family:inherit;min-width:0}
+  .searchbar input::placeholder{color:#5b6779}
+  .searchbar input:focus{outline:3px solid #fff;outline-offset:6px;border-radius:8px}
   .hint{color:var(--dim);font-size:14px;margin-top:14px}
 
   /* ---------- player ---------- */
@@ -123,12 +122,20 @@
 
 <header>
   <div class="logo"><i></i>DHAKA<span>FLIX</span></div>
-  <div class="spacer"></div>
-  <button class="pill" id="btnSearch">🔍 &nbsp;খুঁজুন<span style="opacity:.5;font-size:14px">(S)</span></button>
+  <div class="searchbar">
+    <span aria-hidden="true">🔍</span>
+    <input id="q" type="search" placeholder="সব ক্যাটাগরিতে খুঁজুন…" autocomplete="off"
+           spellcheck="false" enterkeyhint="search" aria-label="মুভি খুঁজুন">
+  </div>
   <div class="pill" id="stamp" style="pointer-events:none">—</div>
 </header>
 
 <main id="main">
+  <section id="searchWrap" style="display:none">
+    <div class="crumb"><h1 id="searchTitle">খোঁজ</h1><span id="searchCount"></span></div>
+    <div class="grid" id="resultsList"></div>
+    <div id="resultsSentinel" style="height:120px"></div>
+  </section>
   <div id="home"></div>
 </main>
 
@@ -160,17 +167,6 @@
   </div>
 </div>
 
-<!-- search -->
-<div class="layer" id="layerSearch">
-  <div class="searchwrap">
-    <div class="qbox"><span>🔍</span><span id="qText"></span><span class="caret"></span>
-      <span style="flex:1"></span><span style="color:var(--dim);font-size:15px" id="qCount"></span></div>
-    <div class="keys" id="keys"></div>
-    <div class="hint">রিমোটের তীরচিহ্ন দিয়ে অক্ষর বেছে নিন, OK চাপুন। টাইপ শেষে ‘ফলাফল’ বেছে নিন। Back চাপলে বন্ধ হবে।</div>
-    <div class="grid" id="results" style="margin-top:26px"></div>
-  </div>
-</div>
-
 <!-- player -->
 <div class="playerbox" id="player">
   <video id="video" controls playsinline></video>
@@ -194,7 +190,7 @@
   var mode='home', cur=null;           // focus state
   var focusRow=0, focusCol=0;
   var gridItems=[], gridShown=0, gridKey=null, GRID_PAGE=60;
-  var searchOpen=false, query='', searchKeys=[], searchFocus=0;
+
   var detailOpen=false, detailItem=null, detailBtns=[], detailFocus=0;
 
   var PAL=[['#7f1d1d','#dc2626'],['#1e3a8a','#3b82f6'],['#14532d','#22c55e'],
@@ -275,8 +271,14 @@
   function paintFocus(){
     [].forEach.call(document.querySelectorAll('.card.focus,.btn.focus,.key.focus,.pill.focus'),
       function(e){e.classList.remove('focus');});
+    // while the viewer is typing, the caret is the focus - no card highlight
+    if(document.activeElement && document.activeElement.id==='q') return;
     if(detailOpen){ if(detailBtns[detailFocus]) detailBtns[detailFocus].classList.add('focus'); return; }
-    if(searchOpen){ if(searchKeys[searchFocus]) searchKeys[searchFocus].classList.add('focus'); return; }
+    if(mode==='search'){
+      var scards=[].slice.call($('#resultsList').children).filter(function(x){return x.classList.contains('card');});
+      if(scards[focusCol]){ scards[focusCol].classList.add('focus'); scards[focusCol].scrollIntoView({block:'center'}); }
+      return;
+    }
     if(mode==='home' && rows[focusRow] && rows[focusRow].cards[focusCol]){
       var c=rows[focusRow].cards[focusCol]; c.classList.add('focus'); scrollIntoRow(rows[focusRow].track,c);
     }
@@ -310,8 +312,12 @@
   function closeGrid(){ $('#layerGrid').classList.remove('on'); mode='home'; paintFocus(); }
 
   if('IntersectionObserver' in window){
-    new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting && mode==='grid') moreGrid(); }); },
-      {rootMargin:'1200px'}).observe($('#gridSentinel'));
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){
+      if(!e.isIntersecting) return;
+      if(mode==='grid') moreGrid();
+      else if(mode==='search') moreSearch();
+    }); }, {rootMargin:'1200px'});
+    io.observe($('#gridSentinel')); io.observe($('#resultsSentinel'));
   }
 
   /* ---------------- detail ---------------- */
@@ -334,48 +340,43 @@
   }
   function closeDetail(){ detailOpen=false; $('#layerDetail').classList.remove('on'); paintFocus(); }
 
-  /* ---------------- search ---------------- */
-  var LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat('0123456789'.split('')).concat(['⌫','Clear','ফলাফল']);
-  function openSearch(){
-    searchOpen=true; query=''; searchFocus=0;
-    $('#layerSearch').classList.add('on');
-    buildKeys(); renderResults(); paintFocus();
-  }
-  function closeSearch(){ searchOpen=false; $('#layerSearch').classList.remove('on'); paintFocus(); }
-  function buildKeys(){
-    var box=$('#keys'); box.innerHTML=''; searchKeys=[];
-    LETTERS.forEach(function(k){
-      var b=document.createElement('button'); b.className='key'; b.type='button'; b.textContent=k;
-      b.addEventListener('click',function(){ pressKey(k); });
-      box.appendChild(b); searchKeys.push(b);
-    });
-  }
-  function pressKey(k){
-    if(k==='⌫') query=query.slice(0,-1);
-    else if(k==='Clear') query='';
-    else if(k==='ফলাফল'){
-      var res=runSearch();
-      if(!res.length) return;
-      searchOpen=false; $('#layerSearch').classList.remove('on');
-      openGrid(res,'খোঁজ: '+(query||'সব')); return;
-    }
-    else if(query.length<28) query+=k.toLowerCase();
-    renderResults(); paintFocus();
-  }
+  /* ---------------- search (uses the TV's own keyboard) ---------------- */
+  var qEl=$('#q'), searchItems=[], searchShown=0, SEARCH_PAGE=60;
+
   function runSearch(){
-    var q=query.trim().toLowerCase();
+    var q=qEl.value.trim().toLowerCase();
     if(!q) return [];
     return ITEMS.filter(function(m){
       return (m.t+' '+m.y+' '+m.q+' '+m.c).toLowerCase().indexOf(q)>=0;
     });
   }
-  function renderResults(){
-    $('#qText').textContent=query||'';
-    var res = runSearch();
-    $('#qCount').textContent = query.trim() ? res.length+' ফলাফল' : 'টাইপ করুন…';
-    var box=$('#results'); box.innerHTML='';
-    res.slice(0,60).forEach(function(m){ box.appendChild(cardEl(m)); });
-    if(query.trim() && !res.length) box.innerHTML='<div class="empty">কিছু পাওয়া যায়নি।</div>';
+  function showHome(){
+    if(qEl.value) qEl.value='';
+    $('#searchWrap').style.display='none';
+    $('#home').style.display='';
+    if(mode==='search'){ mode='home'; focusRow=0; focusCol=0; }
+    paintFocus();
+  }
+  function moreSearch(){
+    if(searchShown>=searchItems.length) return;
+    var frag=document.createDocumentFragment();
+    var end=Math.min(searchShown+SEARCH_PAGE, searchItems.length);
+    for(var i=searchShown;i<end;i++) frag.appendChild(cardEl(searchItems[i]));
+    $('#resultsList').appendChild(frag); searchShown=end;
+  }
+  function updateSearch(){
+    var q=qEl.value.trim();
+    if(!q){ $('#searchWrap').style.display='none'; $('#home').style.display='';
+      if(mode==='search'){ mode='home'; focusRow=0; focusCol=0; } paintFocus(); return; }
+    searchItems=runSearch(); searchShown=0; mode='search'; focusCol=0;
+    $('#searchTitle').textContent='খোঁজ: '+q;
+    $('#searchCount').textContent=searchItems.length+' ফলাফল · সব ক্যাটাগরি';
+    $('#resultsList').innerHTML='';
+    $('#home').style.display='none';
+    $('#searchWrap').style.display='block';
+    if(!searchItems.length) $('#resultsList').innerHTML='<div class="empty">কিছু পাওয়া যায়নি।</div>';
+    moreSearch();
+    paintFocus();
   }
 
   /* ---------------- player ---------------- */
@@ -421,24 +422,21 @@
   function back(){
     if($('#player').classList.contains('on')){ stopPlay(); return; }
     if(detailOpen){ closeDetail(); return; }
-    if(searchOpen){ closeSearch(); return; }
+    if(mode==='search'){ showHome(); return; }
     if(mode==='grid'){ closeGrid(); return; }
   }
   document.addEventListener('keydown',function(e){
     var k=e.key, code=e.keyCode;
-    if(k==='Escape' || k==='Backspace' || code===461 || code===10009){ e.preventDefault(); back(); return; }
+    var typing=document.activeElement===qEl;
+    if(k==='Escape' || k==='Backspace' || code===461 || code===10009){
+      if(typing && k==='Backspace'){ return; }   // let the input handle deletion
+      e.preventDefault(); back(); return;
+    }
     if(!DATA) return;
     if($('#player').classList.contains('on')) return;
-
-    if(searchOpen){
-      if(/^[a-zA-Z0-9]$/.test(k)){ pressKey(k); e.preventDefault(); return; }
-      var cols=10;
-      if(k==='ArrowRight'){ searchFocus=Math.min(searchKeys.length-1,searchFocus+1); e.preventDefault(); paintFocus(); }
-      else if(k==='ArrowLeft'){ searchFocus=Math.max(0,searchFocus-1); e.preventDefault(); paintFocus(); }
-      else if(k==='ArrowDown'){ searchFocus=Math.min(searchKeys.length-1,searchFocus+cols); e.preventDefault(); paintFocus(); }
-      else if(k==='ArrowUp'){ searchFocus=Math.max(0,searchFocus-cols); e.preventDefault(); paintFocus(); }
-      else if(k==='Enter'){ e.preventDefault();
-        var t=searchKeys[searchFocus]; if(t) pressKey(t.textContent); }
+    if(typing){
+      if(k==='ArrowDown'){ e.preventDefault();
+        var first=$('#resultsList .card'); if(first){ mode='search'; focusCol=0; paintFocus(); } }
       return;
     }
     if(detailOpen){
@@ -448,9 +446,24 @@
       else if(k==='Enter'){ e.preventDefault(); var b=detailBtns[detailFocus]; if(b) b.click(); }
       return;
     }
+    if(mode==='search'){
+      var scards=[].slice.call($('#resultsList').children).filter(function(x){return x.classList.contains('card');});
+      if(!scards.length){ if(k==='ArrowUp'){ e.preventDefault(); qEl.focus(); } return; }
+      var scol=Math.max(1,Math.round($('#resultsList').clientWidth/scards[0].offsetWidth));
+      if(k==='ArrowRight'){ focusCol=Math.min(scards.length-1,focusCol+1); e.preventDefault(); paintFocus(); }
+      else if(k==='ArrowLeft'){ focusCol=Math.max(0,focusCol-1); e.preventDefault(); paintFocus(); }
+      else if(k==='ArrowDown'){ focusCol=Math.min(scards.length-1,focusCol+scol); e.preventDefault(); paintFocus(); }
+      else if(k==='ArrowUp'){
+        e.preventDefault();
+        if(focusCol-scol<0){ qEl.focus(); } else { focusCol=Math.max(0,focusCol-scol); paintFocus(); }
+      }
+      else if(k==='Enter'){ e.preventDefault(); var sit=scards[focusCol]&&scards[focusCol].__item; if(sit) openDetail(sit); }
+      return;
+    }
     if(mode==='home'){
       var r=rows[focusRow]; if(!r) return;
-      if(k==='s'||k==='S'||k==='/' ){ openSearch(); e.preventDefault(); return; }
+      if(k==='s'||k==='S'||k==='/' ){ e.preventDefault(); qEl.focus(); qEl.select(); return; }
+      if(k==='ArrowUp' && focusRow===0){ e.preventDefault(); qEl.focus(); return; }
       if(k==='ArrowRight'){ focusCol=Math.min(r.cards.length-1,focusCol+1); e.preventDefault(); paintFocus(); }
       else if(k==='ArrowLeft'){ focusCol=Math.max(0,focusCol-1); e.preventDefault(); paintFocus(); }
       else if(k==='ArrowDown'){ if(focusRow<rows.length-1){focusRow++; focusCol=Math.min(focusCol,rows[focusRow].cards.length-1);} e.preventDefault(); paintFocus(); }
@@ -475,7 +488,14 @@
   });
 
   /* ---------------- controls ---------------- */
-  $('#btnSearch').addEventListener('click',openSearch);
+  var qTimer=null;
+  qEl.addEventListener('input',function(){
+    clearTimeout(qTimer);
+    qTimer=setTimeout(updateSearch,120);
+  });
+  qEl.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){ e.preventDefault(); updateSearch(); }
+  });
   $('#dPlay').addEventListener('click',function(){ play(detailItem); });
   $('#dAll').addEventListener('click',function(){
     var m=detailItem; if(!m) return;
