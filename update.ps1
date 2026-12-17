@@ -3,6 +3,7 @@
 
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
+$env:PYTHONIOENCODING = 'utf-8'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $root
 
@@ -44,3 +45,4 @@ catch {
     Write-Log ("ERROR: " + $_.Exception.Message)
     exit 1
 }
+

@@ -456,6 +456,13 @@ def write_m3u(movies: list[dict], path: str, root: str):
 
 
 def main():
+    # keep non-ASCII titles safe when launched from a task with a legacy code page
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:  # noqa: BLE001
+            pass
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=DEFAULT_ROOT)
     ap.add_argument("--out", default="docs")
