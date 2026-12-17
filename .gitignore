@@ -3,3 +3,4 @@ _test/
 __pycache__/
 logs/
 *.pyc
+_check.py

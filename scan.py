@@ -380,7 +380,8 @@ def build(files: list[dict], root: str) -> list[dict]:
             meta = normalise(main["name"])
         parts = parent.split("/")
         category = parts[0] if parts else ""
-        sub = parts[1] if len(parts) > 1 else ""
+        # only a real grouping folder counts (movie folder itself is the last segment)
+        sub = parts[1] if len(parts) >= 3 else ""
         mtime = 0
         md = main.get("date") or ""
         try:
@@ -422,6 +423,12 @@ def dedupe(movies: list[dict]) -> list[dict]:
     return out
 
 
+def is_year_bucket(sub: str) -> bool:
+    """Folders like '(2013)', '1995 & Before', '(2013) 1080p' are year buckets, not genres."""
+    s = sub.strip()
+    return bool(re.match(r"^[\s(]*\d{4}", s)) or "& before" in s.lower()
+
+
 def slugify(text: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
     return s or "misc"
@@ -434,7 +441,10 @@ def write_m3u(movies: list[dict], path: str, root: str):
         bits = [m["year"], m["quality"]] if m["year"] or m["quality"] else []
         if bits:
             label += f" ({' '.join([b for b in bits if b])})"
-        group = m["sub"] or m["category"] or "Movies"
+        group = m["category"] or "Movies"
+        sub = m.get("sub") or ""
+        if sub and not is_year_bucket(sub) and len(sub) <= 24 and not TAG_CUT.search(sub):
+            group = f"{group} - {sub}"
         logo = ""
         lines.append(f'#EXTINF:-1 group-title="{group}" tvg-name="{label}",{label}')
         if logo:
