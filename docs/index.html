@@ -78,8 +78,6 @@
     justify-content:center;font-size:60px;font-weight:800;flex:0 0 auto}
   .detail h2{margin:6px 0 10px;font-size:36px;line-height:1.15}
   .detail .meta{color:var(--dim);font-size:18px;margin-bottom:8px}
-  .detail .path{color:#7b8798;font-size:13px;word-break:break-all;background:#0c1016;
-    border:1px solid var(--line);border-radius:10px;padding:12px;margin:18px 0}
   .btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
   .btn{padding:14px 26px;border-radius:12px;border:1px solid #2b3644;background:#151b24;
     font-size:18px;font-weight:600}
@@ -156,7 +154,6 @@
       <h2 id="dTitle">—</h2>
       <div class="meta" id="dMeta">—</div>
       <div class="meta" id="dAdded">—</div>
-      <div class="path" id="dPath"></div>
       <div class="btns">
         <button class="btn primary" id="dPlay">▶ &nbsp;চালান</button>
         <button class="btn" id="dAll">ক্যাটাগরির সব</button>
@@ -301,7 +298,7 @@
     $('#gridCount').textContent=gridItems.length+' টাইটেল · নতুন আগে';
     $('#gridList').innerHTML='';
     $('#layerGrid').classList.add('on');
-    moreGrid(); paintFocus();
+    moreGrid(); paintFocus(); armBack();
   }
   function moreGrid(){
     if(gridShown>=gridItems.length) return;
@@ -332,11 +329,10 @@
     $('#dTitle').textContent=m.t+(m.y?' ('+m.y+')':'');
     $('#dMeta').textContent=[m.q||'',m.st||'',m.c||'',m.n>1?(m.n+' ভার্সন সার্ভারে'):''].filter(Boolean).join('  ·  ');
     $('#dAdded').textContent=m.ts? ('যোগ হয়েছে '+ago(m.ts)+(m.d?' · '+m.d:'')) : (m.d||'');
-    $('#dPath').textContent=m.u;
     $('#layerDetail').classList.add('on');
     var allBtn=$('#dAll');
     allBtn.style.display = (byCat[m.c]||[]).length ? '' : 'none';
-    detailBtns=[$('#dPlay'),allBtn,$('#dClose')]; detailFocus=0; paintFocus();
+    detailBtns=[$('#dPlay'),allBtn,$('#dClose')]; detailFocus=0; paintFocus(); armBack();
   }
   function closeDetail(){ detailOpen=false; $('#layerDetail').classList.remove('on'); paintFocus(); }
 
@@ -368,6 +364,7 @@
     var q=qEl.value.trim();
     if(!q){ $('#searchWrap').style.display='none'; $('#home').style.display='';
       if(mode==='search'){ mode='home'; focusRow=0; focusCol=0; } paintFocus(); return; }
+    var wasSearch=(mode==='search');
     searchItems=runSearch(); searchShown=0; mode='search'; focusCol=0;
     $('#searchTitle').textContent='খোঁজ: '+q;
     $('#searchCount').textContent=searchItems.length+' ফলাফল · সব ক্যাটাগরি';
@@ -376,6 +373,7 @@
     $('#searchWrap').style.display='block';
     if(!searchItems.length) $('#resultsList').innerHTML='<div class="empty">কিছু পাওয়া যায়নি।</div>';
     moreSearch();
+    if(!wasSearch) armBack();
     paintFocus();
   }
 
@@ -383,27 +381,12 @@
   var lastItem=null;
   function play(m){
     lastItem=m;
-    var httpsPage = location.protocol==='https:';
-    var httpMedia = /^http:\/\//i.test(m.u||'');
-    var ext=(m.e||'').toLowerCase();
-    var browserFriendly = ['mp4','webm','m4v','ogv'].indexOf(ext)>=0;
-
-    // HTTPS page + HTTP media: an inline <video> is blocked as mixed content.
-    // A top-level navigation is not blocked, so hand the file straight to the browser.
-    if(httpsPage && httpMedia && browserFriendly){ location.href=m.u; return; }
-
-    if(httpsPage && httpMedia && !browserFriendly){
-      $('#pTitle').textContent=m.t+(m.y?' ('+m.y+')':'');
-      $('#pErrHead').textContent='এই ফাইলটা ব্রাউজারে সরাসরি চলবে না।';
-      $('#pErrBody').innerHTML='সাইটটা HTTPS আর ভিডিও আপনার লোকাল সার্ভারে HTTP — MKV-এর জন্য ব্রাউজার ব্লক করে।<br>'
-        +'OTT Navigator দিয়ে চালালে ঠিকঠাক চলবে (প্লেলিস্ট নিচে), অথবা “তবুও চেষ্টা করুন” চাপুন — টিভি ডাউনলোড বা অন্য প্লেয়ারে খুলতে পারে।'
-        +'<br><br><code>jahidnzbd.github.io/dhaka-flix/movies.m3u</code>';
-      $('#player').classList.add('on'); $('#pErr').classList.add('on');
-      closeDetail(); return;
-    }
+    // The TV browser opens these links itself, so hand the file over directly.
+    // (An inline <video> would be blocked as mixed content on the https page.)
+    if(location.protocol!=='http:'){ closeDetail(); location.href=m.u; return; }
 
     var p=$('#player'), v=$('#video');
-    p.classList.add('on'); $('#pErr').classList.remove('on');
+    p.classList.add('on'); $('#pErr').classList.remove('on'); armBack();
     $('#pTitle').textContent=m.t+(m.y?' ('+m.y+')':'');
     v.src=m.u;
     var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){});
@@ -418,12 +401,35 @@
   function stopPlay(){ var v=$('#video'); v.pause(); v.removeAttribute('src'); v.load();
     $('#player').classList.remove('on'); }
 
-  /* ---------------- keyboard ---------------- */
+  /* ---------------- back button ----------------
+     TV browsers send "back" as history navigation, not as Escape. Every layer we
+     open pushes a history entry, so Back closes the layer and only leaves the app
+     when nothing is open. */
+  var sentinelOn=false, selfPop=false;
+
+  /* one spare history entry sits on top of the app whenever a layer is open;
+     Back pops it, we close a layer, then put it back for the next press */
+  function armBack(){
+    if(sentinelOn) return;
+    try{ history.pushState({fx:1},''); sentinelOn=true; }catch(e){ sentinelOn=false; }
+  }
+  function closeTopLayer(){
+    if($('#player').classList.contains('on')){ stopPlay(); return true; }
+    if(detailOpen){ closeDetail(); return true; }
+    if(mode==='search'){ showHome(); return true; }
+    if(mode==='grid'){ closeGrid(); return true; }
+    return false;
+  }
+  window.addEventListener('popstate',function(){
+    if(selfPop){ selfPop=false; return; }
+    sentinelOn=false;
+    if(closeTopLayer()) armBack();   // still something open -> keep intercepting
+  });
+
+  /* Escape / remote "back" key: use the same path as the browser's own Back */
   function back(){
-    if($('#player').classList.contains('on')){ stopPlay(); return; }
-    if(detailOpen){ closeDetail(); return; }
-    if(mode==='search'){ showHome(); return; }
-    if(mode==='grid'){ closeGrid(); return; }
+    if(sentinelOn){ try{ history.back(); return; }catch(e){} }
+    closeTopLayer();
   }
   document.addEventListener('keydown',function(e){
     var k=e.key, code=e.keyCode;
