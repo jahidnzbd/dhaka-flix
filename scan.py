@@ -363,6 +363,7 @@ def normalise(name: str) -> dict:
 def build(files: list[dict], root: str) -> list[dict]:
     # group files by their movie folder (parent of the file)
     groups: dict[str, list[dict]] = {}
+    files = sorted(files, key=lambda x: (x["path"].lower(), x["name"].lower()))
     for f in files:
         parent = f["path"].rsplit("/", 1)[0] if "/" in f["path"] else f["path"]
         groups.setdefault(parent, []).append(f)
@@ -402,26 +403,23 @@ def build(files: list[dict], root: str) -> list[dict]:
         })
 
     movies = dedupe(movies)
-    # newest first, then A-Z
-    movies.sort(key=lambda m: (-m["ts"], m["sortTitle"]))
+    # newest first, then A-Z (url tie-break keeps output byte-stable)
+    movies.sort(key=lambda m: (-m["ts"], m["sortTitle"], m["url"]))
     return movies
 
 
 def dedupe(movies: list[dict]) -> list[dict]:
     """Same film, several cuts/qualities -> one card, largest file wins."""
-    best: dict[tuple, dict] = {}
+    buckets: dict[tuple, list[dict]] = {}
     for m in movies:
-        key = (m["sortTitle"], m["year"])
-        cur = best.get(key)
-        if cur is None:
-            m["versions"] = 1
-            best[key] = m
-            continue
-        cur["versions"] = cur.get("versions", 1) + 1
-        if m["size"] > cur["size"]:
-            m["versions"] = cur["versions"]
-            best[key] = m
-    return list(best.values())
+        buckets.setdefault((m["sortTitle"], m["year"]), []).append(m)
+    out = []
+    for group in buckets.values():
+        group.sort(key=lambda m: (-m["size"], m["url"]))
+        win = dict(group[0])
+        win["versions"] = len(group)
+        out.append(win)
+    return out
 
 
 def slugify(text: str) -> str:
@@ -489,8 +487,21 @@ def main():
                        sorted(cats.items(), key=lambda kv: -kv[1])],
         "movies": compact,
     }
-    with open(os.path.join(out_dir, "movies.json"), "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    movies_path = os.path.join(out_dir, "movies.json")
+    unchanged = False
+    if os.path.exists(movies_path):
+        try:
+            with open(movies_path, "r", encoding="utf-8") as f:
+                old = json.load(f)
+            if old.get("movies") == compact and old.get("root") == args.root:
+                unchanged = True
+                payload["generatedAt"] = old.get("generatedAt", gen)
+        except Exception:  # noqa: BLE001
+            unchanged = False
+
+    if not unchanged:
+        with open(movies_path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
 
     write_m3u(movies, os.path.join(out_dir, "movies.m3u"), args.root)
     m3u_dir = os.path.join(out_dir, "m3u")
