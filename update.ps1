@@ -33,6 +33,10 @@ try {
 
     $scan = Invoke-Native 'python' @('scan.py', '--out', 'docs', '--quiet')
     Write-Log ("scan: " + $scan.out)
+    if ($scan.code -eq 3) {
+        Write-Log 'server returned an incomplete list - previous catalogue kept'
+        exit 0
+    }
     if ($scan.code -ne 0) { throw "scan failed (exit $($scan.code))" }
 
     $changes = Invoke-Native 'git' @('status', '--porcelain', 'docs')

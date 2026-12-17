@@ -471,6 +471,8 @@ def main():
     ap.add_argument("--include", default="", help="comma separated root folder filters")
     ap.add_argument("--no-cache", action="store_true")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--allow-shrink", action="store_true",
+                    help="publish even if the catalogue lost more than 20%% of its titles")
     args = ap.parse_args()
 
     here = os.path.dirname(os.path.abspath(__file__))
@@ -506,6 +508,7 @@ def main():
     }
     movies_path = os.path.join(out_dir, "movies.json")
     unchanged = False
+    old = None
     if os.path.exists(movies_path):
         try:
             with open(movies_path, "r", encoding="utf-8") as f:
@@ -515,6 +518,14 @@ def main():
                 payload["generatedAt"] = old.get("generatedAt", gen)
         except Exception:  # noqa: BLE001
             unchanged = False
+
+    # safety net: never replace a good catalogue with a half-empty crawl
+    # (server unreachable, network hiccup, or someone moved folders)
+    old_count = (old or {}).get("count", 0) or 0
+    if old_count > 200 and len(movies) < old_count * 0.8 and not args.allow_shrink:
+        print(json.dumps({"error": "catalogue shrank too much, keeping previous copy",
+                          "old": old_count, "new": len(movies)}))
+        return 3
 
     if not unchanged:
         with open(movies_path, "w", encoding="utf-8") as f:
