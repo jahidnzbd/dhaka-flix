@@ -59,6 +59,7 @@
   .card:focus,.card.focus,.card:hover{outline:4px solid #fff;outline-offset:3px;transform:scale(1.05);
     box-shadow:0 18px 40px rgba(0,0,0,.65);z-index:5;position:relative}
 
+  .card.live .art img{object-fit:contain;padding:14px;background:#0b0f15}
   .card.more{width:132px;display:flex;align-items:center;justify-content:center;
     background:#121821;border-style:dashed;color:#c9d3df}
 
@@ -160,7 +161,7 @@
         <button class="btn" id="dAll">ক্যাটাগরির সব</button>
         <button class="btn" id="dClose">ফিরে যান</button>
       </div>
-      <div class="hint">ভিডিও না চললে OTT Navigator-এ প্লেলিস্ট ব্যবহার করুন — MKV ফাইলে সেটাই সবচেয়ে ভালো চলে।</div>
+      <div class="hint">ভিডিও না চললে OTT Navigator-এ প্লেলিস্ট ব্যবহার করুন — movies.m3u (মুভি) · live.m3u (লাইভ টিভি)।</div>
     </div>
   </div>
 </div>
@@ -185,6 +186,14 @@
   "use strict";
   var $=function(s){return document.querySelector(s)};
   var DATA=null, ITEMS=[], byCat={}, latest=[];
+  var LIVE=[], SITES=[
+    {t:'CTGMovies', q:'সাইট', c:'বাইরের সাইট', ext:'https://ctgmovies.com/',
+     d:'মুভি · সিরিজ · লাইভ'},
+    {t:'Circle FTP', q:'সাইট', c:'বাইরের সাইট', ext:'http://new.circleftp.net/',
+     d:'FTP · লাইভ'},
+    {t:'BAS Live TV', q:'সাইট', c:'বাইরের সাইট', ext:'http://movie.basnetbd.com/',
+     d:'লাইভ টিভি'}
+  ];
   var mode='home', cur=null;           // focus state
   var focusRow=0, focusCol=0;
   var gridItems=[], gridShown=0, gridKey=null, GRID_PAGE=60;
@@ -215,7 +224,7 @@
   /* ---------------- card factory ---------------- */
   function cardEl(m, opts){
     var b=document.createElement('button');
-    b.className='card'; b.type='button';
+    b.className='card'+(m.live?' live':'')+(m.ext?' site':''); b.type='button';
     var p=PAL[hash(m.t)%PAL.length];
     b.innerHTML=
       '<div class="art" style="background:linear-gradient(150deg,'+p[0]+','+p[1]+')">'
@@ -235,10 +244,13 @@
 
   function buildHome(){
     var home=$('#home'); home.innerHTML=''; rows=[];
-    var defs=[{name:'সদ্য যোগ হয়েছে', items:latest.slice(0,30), sub:'নতুন আগে'}];
+    var defs=[];
+    if(LIVE.length) defs.push({name:'লাইভ টিভি', items:LIVE, sub:LIVE.length+' চ্যানেল'});
+    defs.push({name:'সদ্য যোগ হয়েছে', items:latest.slice(0,30), sub:'নতুন আগে'});
     (DATA.categories||[]).forEach(function(c){
       defs.push({name:c.name, items:(byCat[c.name]||[]).slice(0,60), sub:c.count+' টাইটেল', key:c.name});
     });
+    if(SITES.length) defs.push({name:'আরও সাইট (BDIX)', items:SITES, sub:'সরাসরি খুলবে'});
 
     defs.forEach(function(d,ri){
       if(!d.items.length) return;
@@ -254,8 +266,8 @@
         more.type='button'; more.className='card more';
         more.innerHTML='<div style="padding:20px 14px;text-align:center">'
           + '<div style="font-size:34px;line-height:1">›</div><div style="font-size:15px;margin-top:10px">সব দেখুন</div></div>';
-        more.__more={key:d.key,name:d.name};
-        more.addEventListener('click',function(){ openGrid(byCat[d.key]||[],d.name); });
+        more.__more={list:d.items,name:d.name};
+        more.addEventListener('click',function(){ openGrid(more.__more.list,more.__more.name); });
         track.appendChild(more); cards.push(more);
       }
       sec.appendChild(track);
@@ -348,7 +360,7 @@
   function runSearch(){
     var q=qEl.value.trim().toLowerCase();
     if(!q) return [];
-    return ITEMS.filter(function(m){
+    return ITEMS.concat(LIVE).filter(function(m){
       return (m.t+' '+m.y+' '+m.q+' '+m.c).toLowerCase().indexOf(q)>=0;
     });
   }
@@ -387,14 +399,16 @@
   var lastItem=null;
   function play(m){
     lastItem=m;
-    // The TV browser opens these links itself, so hand the file over directly.
-    // (An inline <video> would be blocked as mixed content on the https page.)
-    if(location.protocol!=='http:'){ closeDetail(); location.href=m.u; return; }
+    var target=m.ext||m.u;
+    if(!target) return;
+    // Live channels and the outside sites always open in the browser itself, and on
+    // the https page every file has to be handed over (an inline <video> is blocked).
+    if(m.live||m.ext||location.protocol!=='http:'){ closeDetail(); location.href=target; return; }
 
     var p=$('#player'), v=$('#video');
     p.classList.add('on'); $('#pErr').classList.remove('on'); armBack();
     $('#pTitle').textContent=m.t+(m.y?' ('+m.y+')':'');
-    v.src=m.u;
+    v.src=target;
     var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){});
     v.onerror=function(){
       $('#pErrHead').textContent='এই ফরম্যাটটা ব্রাউজারে চলছে না।';
@@ -512,7 +526,7 @@
       else if(a==='ok'){
         e.preventDefault();
         var c=r.cards[focusCol]; if(!c) return;
-        if(c.__more) openGrid(byCat[c.__more.key]||[],c.__more.name);
+        if(c.__more) openGrid(c.__more.list||[],c.__more.name);
         else if(c.__item) openDetail(c.__item);
       }
       return;
@@ -606,7 +620,13 @@
 
   /* ---------------- boot ---------------- */
   function boot(){
-    fetch('movies.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+    fetch('live.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(L){
+      LIVE=(L.channels||[]).map(function(a){
+        return {t:a[0],c:'লাইভ · '+a[1],u:a[4],live:true,th:a[5]||'',q:'LIVE',
+                d:'BAS Network · লাইভ টিভি', ts:0, y:a[1], st:'', n:1, ext:''};
+      });
+    }).catch(function(){}).then(function(){
+    return fetch('movies.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
       DATA=d;
       ITEMS=d.movies.map(function(a){
         return {t:a[0],y:a[1],q:a[2],c:a[3],u:a[4],st:a[5],d:a[6],ts:a[7],n:a[8],e:a[9],
@@ -619,6 +639,7 @@
       if(document.activeElement===qEl) qEl.blur();
       paintFocus();
       $('#stamp').textContent=d.count.toLocaleString()+' টাইটেল · '+new Date(d.generatedAt).toLocaleDateString('bn-BD');
+    });
     }).catch(function(err){
       $('#home').innerHTML='<div class="empty">ক্যাটালগ লোড হয়নি: '+esc(err.message)+'</div>';
     });

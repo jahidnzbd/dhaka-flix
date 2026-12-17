@@ -1,7 +1,7 @@
 /* Dhaka Flix - offline shell + always-fresh catalogue.
    Network first for the app and its data, so a new scan reaches the TV on reload. */
-var SHELL = 'dhakaflix-shell-v3';
-var DATA = 'dhakaflix-data-v3';
+var SHELL = 'dhakaflix-shell-v4';
+var DATA = 'dhakaflix-data-v4';
 var ASSETS = ['./manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -37,7 +37,7 @@ self.addEventListener('fetch', function (e) {
 
   // the page itself, the catalogue and the app shell must never be frozen by the cache
   if (e.request.mode === 'navigate' || url.pathname.endsWith('/index.html')
-      || url.pathname.endsWith('/movies.json')) {
+      || url.pathname.endsWith('/movies.json') || url.pathname.endsWith('/live.json')) {
     e.respondWith(networkFirst(e.request, DATA));
     return;
   }

@@ -1,0 +1,76 @@
+#EXTM3U
+# Dhaka Flix - Live TV (BAS Network, BDIX)
+#EXTINF:-1 tvg-id="201" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/201-independent-tv.png",Independent TV
+http://10.20.30.40:8088/201/index.m3u8
+#EXTINF:-1 tvg-id="202" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/202-atn-bangla.png",ATN Bangla
+http://10.20.30.40:8088/202/index.m3u8
+#EXTINF:-1 tvg-id="203" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/203-atn-news.png",ATN News
+http://10.20.30.40:8088/203/index.m3u8
+#EXTINF:-1 tvg-id="204" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/204-dbc-news.png",DBC News
+http://10.20.30.40:8088/204/index.m3u8
+#EXTINF:-1 tvg-id="205" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/205-somoy-tv.png",Somoy TV
+http://10.20.30.40:8088/205/index.m3u8
+#EXTINF:-1 tvg-id="206" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/206-maasranga-tv.png",Maasranga TV
+http://10.20.30.40:8088/206/index.m3u8
+#EXTINF:-1 tvg-id="207" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/207-channel-i.png",Channel i
+http://10.20.30.40:8088/207/index.m3u8
+#EXTINF:-1 tvg-id="209" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/209-jamuna-tv.png",Jamuna TV
+http://10.20.30.40:8088/209/index.m3u8
+#EXTINF:-1 tvg-id="301" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/301-zee-bangla.png",Zee Bangla
+http://10.20.30.40:8088/301/index.m3u8
+#EXTINF:-1 tvg-id="302" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/302-star-jalsha.png",Star Jalsha
+http://10.20.30.40:8088/302/index.m3u8
+#EXTINF:-1 tvg-id="303" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/303-jalsha-movies.png",Jalsha Movies
+http://10.20.30.40:8088/303/index.m3u8
+#EXTINF:-1 tvg-id="304" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/304-colors-bangla.png",Colors Bangla
+http://10.20.30.40:8088/304/index.m3u8
+#EXTINF:-1 tvg-id="306" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/306-sony-aath.png",Sony Aath
+http://10.20.30.40:8088/306/index.m3u8
+#EXTINF:-1 tvg-id="501" group-title="English" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/501-star-movies.png",Star Movies
+http://10.20.30.40:8088/501/index.m3u8
+#EXTINF:-1 tvg-id="503" group-title="English" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/503-sony-pix.png",Sony Pix
+http://10.20.30.40:8088/503/index.m3u8
+#EXTINF:-1 tvg-id="801" group-title="English" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/801-discovery.png",Discovery
+http://10.20.30.40:8088/801/index.m3u8
+#EXTINF:-1 tvg-id="802" group-title="English",National Geographic
+http://10.20.30.40:8088/802/index.m3u8
+#EXTINF:-1 tvg-id="401" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/401-star-plus.png",Star Plus
+http://10.20.30.40:8088/401/index.m3u8
+#EXTINF:-1 tvg-id="402" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/402-star-gold.png",Star Gold
+http://10.20.30.40:8088/402/index.m3u8
+#EXTINF:-1 tvg-id="403" group-title="Hindi",Sony Entertainment
+http://10.20.30.40:8088/403/index.m3u8
+#EXTINF:-1 tvg-id="405" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/405-colors-tv.png",Colors TV
+http://10.20.30.40:8088/405/index.m3u8
+#EXTINF:-1 tvg-id="406" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/406-zee-cinema.png",Zee Cinema
+http://10.20.30.40:8088/406/index.m3u8
+#EXTINF:-1 tvg-id="407" group-title="Hindi",Sony Max HD
+http://10.20.30.40:8088/407/index.m3u8
+#EXTINF:-1 tvg-id="601" group-title="Others" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/601-nick.jpg",Nick
+http://10.20.30.40:8088/601/index.m3u8
+#EXTINF:-1 tvg-id="602" group-title="Others" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/602-hungama.png",Hungama
+http://10.20.30.40:8088/602/index.m3u8
+#EXTINF:-1 tvg-id="703" group-title="Others" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/703-masti.png",Masti
+http://10.20.30.40:8088/703/index.m3u8
+#EXTINF:-1 tvg-id="704" group-title="Others" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/704-sangeet-bangla.png",Sangeet Bangla
+http://10.20.30.40:8088/704/index.m3u8
+#EXTINF:-1 tvg-id="101" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/101-live-101.png",Live 101
+http://10.20.30.40:8088/101/index.m3u8
+#EXTINF:-1 tvg-id="102" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/102-t-sports.png",T Sports
+http://10.20.30.40:8088/102/index.m3u8
+#EXTINF:-1 tvg-id="106" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/106-gtv.png",GTV
+http://10.20.30.40:8088/106/index.m3u8
+#EXTINF:-1 tvg-id="110" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/110-star-sports-1.png",Star Sports 1
+http://10.20.30.40:8088/110/index.m3u8
+#EXTINF:-1 tvg-id="115" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/115-star-sports-2.png",Star Sports 2
+http://10.20.30.40:8088/115/index.m3u8
+#EXTINF:-1 tvg-id="119" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/119-sony-ten-1.png",Sony Ten 1
+http://10.20.30.40:8088/119/index.m3u8
+#EXTINF:-1 tvg-id="120" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/120-sony-ten-2.png",Sony Ten 2
+http://10.20.30.40:8088/120/index.m3u8
+#EXTINF:-1 tvg-id="121" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/121-sony-ten-3.png",Sony Ten 3
+http://10.20.30.40:8088/121/index.m3u8
+#EXTINF:-1 tvg-id="123" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/123-star-sports-select-1.png",Star Sports Select 1
+http://10.20.30.40:8088/123/index.m3u8
+#EXTINF:-1 tvg-id="124" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/124-star-sports-select-2.png",Star Sports Select 2
+http://10.20.30.40:8088/124/index.m3u8

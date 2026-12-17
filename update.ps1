@@ -39,6 +39,10 @@ try {
     }
     if ($scan.code -ne 0) { throw "scan failed (exit $($scan.code))" }
 
+    # live TV shelf (BAS Network / BDIX). Failing here must not block the movie catalogue.
+    $live = Invoke-Native 'python' @('live.py')
+    Write-Log ("live: " + ($live.out -replace "`r?`n", ' | '))
+
     $changes = Invoke-Native 'git' @('status', '--porcelain', 'docs')
     if (-not $changes.out) {
         Write-Log 'no changes'
