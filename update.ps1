@@ -42,6 +42,8 @@ try {
     # live TV shelf (BAS Network / BDIX). Failing here must not block the movie catalogue.
     $live = Invoke-Native 'python' @('live.py')
     Write-Log ("live: " + ($live.out -replace "`r?`n", ' | '))
+    $circ = Invoke-Native 'python' @('circle.py')
+    Write-Log ("circle: " + ($circ.out -replace "`r?`n", ' | '))
 
     $changes = Invoke-Native 'git' @('status', '--porcelain', 'docs')
     if (-not $changes.out) {
