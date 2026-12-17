@@ -276,15 +276,15 @@
     if(detailOpen){ if(detailBtns[detailFocus]) detailBtns[detailFocus].classList.add('focus'); return; }
     if(mode==='search'){
       var scards=[].slice.call($('#resultsList').children).filter(function(x){return x.classList.contains('card');});
-      if(scards[focusCol]){ scards[focusCol].classList.add('focus'); scards[focusCol].scrollIntoView({block:'center'}); }
+      if(scards[focusCol]){ var se=scards[focusCol]; se.classList.add('focus'); se.scrollIntoView({block:'center'}); if(document.activeElement!==se) se.focus({preventScroll:true}); }
       return;
     }
     if(mode==='home' && rows[focusRow] && rows[focusRow].cards[focusCol]){
-      var c=rows[focusRow].cards[focusCol]; c.classList.add('focus'); scrollIntoRow(rows[focusRow].track,c);
+      var c=rows[focusRow].cards[focusCol]; c.classList.add('focus'); scrollIntoRow(rows[focusRow].track,c); if(document.activeElement!==c) c.focus({preventScroll:true});
     }
     if(mode==='grid'){
       var cards=[].slice.call($('#gridList').children);
-      if(cards[focusCol]){ cards[focusCol].classList.add('focus'); cards[focusCol].scrollIntoView({block:'center'}); }
+      if(cards[focusCol]){ var ge=cards[focusCol]; ge.classList.add('focus'); ge.scrollIntoView({block:'center'}); if(document.activeElement!==ge) ge.focus({preventScroll:true}); }
     }
   }
   function scrollIntoRow(track,card){
