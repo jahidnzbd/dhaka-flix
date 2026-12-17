@@ -176,9 +176,10 @@
   <video id="video" controls playsinline></video>
   <div class="pbar"><h3 id="pTitle">—</h3></div>
   <div class="err" id="pErr"><div>
-    <b>এই ফরম্যাটটা ব্রাউজারে চলছে না।</b><br><br>
-    MKV ফাইল সাধারণত টিভি ব্রাউজারে চলে না। একই মুভি OTT Navigator দিয়ে দেখুন —<br>
-    প্লেলিস্ট: <code>jahidnzbd.github.io/dhaka-flix/movies.m3u</code><br><br>
+    <b id="pErrHead">এই ফরম্যাটটা ব্রাউজারে চলছে না।</b><br><br>
+    <span id="pErrBody">MKV ফাইল সাধারণত টিভি ব্রাউজারে চলে না। একই মুভি OTT Navigator দিয়ে দেখুন —<br>
+    প্লেলিস্ট: <code>jahidnzbd.github.io/dhaka-flix/movies.m3u</code></span><br><br>
+    <button class="btn" id="pTry" style="margin:0 8px 10px 0">তবুও চেষ্টা করুন</button>
     <button class="btn" id="pErrClose">ফিরে যান</button>
   </div></div>
 </div>
@@ -378,13 +379,39 @@
   }
 
   /* ---------------- player ---------------- */
+  var lastItem=null;
   function play(m){
+    lastItem=m;
+    var httpsPage = location.protocol==='https:';
+    var httpMedia = /^http:\/\//i.test(m.u||'');
+    var ext=(m.e||'').toLowerCase();
+    var browserFriendly = ['mp4','webm','m4v','ogv'].indexOf(ext)>=0;
+
+    // HTTPS page + HTTP media: an inline <video> is blocked as mixed content.
+    // A top-level navigation is not blocked, so hand the file straight to the browser.
+    if(httpsPage && httpMedia && browserFriendly){ location.href=m.u; return; }
+
+    if(httpsPage && httpMedia && !browserFriendly){
+      $('#pTitle').textContent=m.t+(m.y?' ('+m.y+')':'');
+      $('#pErrHead').textContent='এই ফাইলটা ব্রাউজারে সরাসরি চলবে না।';
+      $('#pErrBody').innerHTML='সাইটটা HTTPS আর ভিডিও আপনার লোকাল সার্ভারে HTTP — MKV-এর জন্য ব্রাউজার ব্লক করে।<br>'
+        +'OTT Navigator দিয়ে চালালে ঠিকঠাক চলবে (প্লেলিস্ট নিচে), অথবা “তবুও চেষ্টা করুন” চাপুন — টিভি ডাউনলোড বা অন্য প্লেয়ারে খুলতে পারে।'
+        +'<br><br><code>jahidnzbd.github.io/dhaka-flix/movies.m3u</code>';
+      $('#player').classList.add('on'); $('#pErr').classList.add('on');
+      closeDetail(); return;
+    }
+
     var p=$('#player'), v=$('#video');
     p.classList.add('on'); $('#pErr').classList.remove('on');
     $('#pTitle').textContent=m.t+(m.y?' ('+m.y+')':'');
     v.src=m.u;
     var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){});
-    v.onerror=function(){ $('#pErr').classList.add('on'); };
+    v.onerror=function(){
+      $('#pErrHead').textContent='এই ফরম্যাটটা ব্রাউজারে চলছে না।';
+      $('#pErrBody').innerHTML='MKV ফাইল সাধারণত টিভি ব্রাউজারে চলে না। একই মুভি OTT Navigator দিয়ে দেখুন —<br>'
+        +'প্লেলিস্ট: <code>jahidnzbd.github.io/dhaka-flix/movies.m3u</code>';
+      $('#pErr').classList.add('on');
+    };
     closeDetail();
   }
   function stopPlay(){ var v=$('#video'); v.pause(); v.removeAttribute('src'); v.load();
@@ -456,6 +483,7 @@
   });
   $('#dClose').addEventListener('click',closeDetail);
   $('#pErrClose').addEventListener('click',stopPlay);
+  $('#pTry').addEventListener('click',function(){ if(lastItem) location.href=lastItem.u; });
 
   /* ---------------- boot ---------------- */
   function boot(){
