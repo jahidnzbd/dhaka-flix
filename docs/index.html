@@ -544,7 +544,8 @@
       else if(a==='up'){ if(focusRow>0){ focusRow--; focusCol=Math.min(focusCol,rows[focusRow].cards.length-1); } e.preventDefault(); paintFocus(); }
       else if(a==='ok'){
         e.preventDefault();
-        var c=r.cards[focusCol]; if(!c) return;
+        // always act on the card the viewer can actually see highlighted
+        var c=r.track.querySelector('.card.focus')||r.cards[focusCol]; if(!c) return;
         if(c.__more) openGrid(c.__more.list||[],c.__more.name);
         else if(c.__item) openDetail(c.__item);
       }
@@ -558,7 +559,8 @@
       else if(a==='left'){ focusCol=Math.max(0,focusCol-1); e.preventDefault(); paintFocus(); }
       else if(a==='down'){ focusCol=Math.min(cards.length-1,focusCol+gcols); e.preventDefault(); paintFocus(); }
       else if(a==='up'){ focusCol=Math.max(0,focusCol-gcols); e.preventDefault(); paintFocus(); }
-      else if(a==='ok'){ e.preventDefault(); var it=cards[focusCol]&&cards[focusCol].__item; if(it) openDetail(it); }
+      else if(a==='ok'){ e.preventDefault();
+        var g=$('#gridList .card.focus')||cards[focusCol]; var it=g&&g.__item; if(it) openDetail(it); }
     }
   }, true);
 

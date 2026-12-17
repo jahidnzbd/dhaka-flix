@@ -1,7 +1,7 @@
 /* Dhaka Flix - offline shell + always-fresh catalogue.
    Network first for the app and its data, so a new scan reaches the TV on reload. */
-var SHELL = 'dhakaflix-shell-v8';
-var DATA = 'dhakaflix-data-v8';
+var SHELL = 'dhakaflix-shell-v9';
+var DATA = 'dhakaflix-data-v9';
 var ASSETS = ['./manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
