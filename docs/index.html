@@ -3,6 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* A 1080p TV reports 960 CSS px wide (density 2), which makes every card huge and
+   wastes half the screen. On a TV only, widen the layout viewport so cards sit at
+   their intended size and twice as many fit in a row. Phones are untouched. */
+(function(){
+  try{
+    var dpr=window.devicePixelRatio||1, phys=(screen.width||0)*dpr;
+    if(phys>=1200 && screen.width<=820){
+      var m=document.querySelector('meta[name="viewport"]');
+      if(m) m.setAttribute('content','width=1152,initial-scale=1,viewport-fit=cover');
+    }
+  }catch(e){}
+})();
+</script>
 <meta name="theme-color" content="#0a0c10">
 <title>Dhaka Flix — TV</title>
 <link rel="manifest" href="manifest.json">
