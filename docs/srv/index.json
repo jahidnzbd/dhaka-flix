@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-18T20:29:49",
+ "generatedAt": "2026-12-18T20:36:17",
  "servers": [
   {
    "id": "flx7",
@@ -112,6 +112,31 @@
     "South Indian Tv Series",
     "Sports",
     "Zpending"
+   ]
+  },
+  {
+   "id": "ctgm",
+   "name": "CTG Media",
+   "count": 4841,
+   "categories": [
+    "disk6",
+    "disk2",
+    "disk7",
+    "disk3",
+    "disk5",
+    "disk8",
+    "disk1",
+    "disk4",
+    "disk11"
+   ]
+  },
+  {
+   "id": "n48",
+   "name": "File Server",
+   "count": 1200,
+   "categories": [
+    "FTP-2",
+    "FTP-1"
    ]
   }
  ]
