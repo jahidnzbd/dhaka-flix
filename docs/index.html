@@ -267,8 +267,12 @@
     if(CIRCLEITEMS.length) defs.push({name:'Circle FTP · নতুন', items:CIRCLEITEMS, sub:CIRCLEITEMS.length+' টাইটেল'});
     if(CTGITEMS.length) defs.push({name:'CTG Movies', items:CTGITEMS, sub:CTGITEMS.length+' টাইটেল'});
     if(CFFOLDERS.length){
+      // a Circle folder with the same name as a DhakaFlix category gets a suffix
+      var catNames={};
+      (DATA.categories||[]).forEach(function(c){ catNames[String(c.name).trim().toLowerCase()]=1; });
       CFFOLDERS.slice(0,14).forEach(function(f){
-        defs.push({name:f.name, items:f.items, sub:f.count+' টাইটেল'});
+        var nm=f.name, dup=catNames[String(f.name).trim().toLowerCase()];
+        defs.push({name: dup? (nm+' · Circle FTP') : nm, items:f.items, sub:f.count+' টাইটেল'});
       });
       defs.push({name:'Circle FTP · সব ফোল্ডার', items:CFFOLDERS.map(function(f){
           return {t:f.name, y:f.count+' টাইটেল', q:'ফোল্ডার', c:f.name,
