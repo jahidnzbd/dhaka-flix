@@ -240,8 +240,16 @@ def movie_entries(cap=MOV_CAP):
         seen[key] = 1
         group = "Movie - " + str(cat)
         year = r[1] if len(r) > 1 else ""
+        ts = r[7] if len(r) > 7 else 0
         name = str(title) + (" (" + str(year) + ")" if year else "")
-        entries.append([name, group, "", url, logo, 0, []])
+        entries.append([name, group, "", url, logo, 0, [], ts or 0])
+
+    # Kodi and OTT Navigator both sort titles alphabetically and their "sort by date"
+    # is paywalled, so the newest uploads are numbered at the front instead.
+    entries.sort(key=lambda e: e[7], reverse=True)
+    for i, e in enumerate(entries):
+        e[0] = "%03d %s" % (i + 1, e[0])
+        del e[7]
     return entries
 
 
