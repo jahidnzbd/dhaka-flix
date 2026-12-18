@@ -214,7 +214,7 @@
   }
   var $=function(s){return document.querySelector(s)};
   var DATA=null, ITEMS=[], byCat={}, latest=[];
-  var LIVE=[], CIRCLE=[], CIRCLEITEMS=[], CTGITEMS=[], CFFOLDERS=[], CFITEMS=[], SITES=[
+  var LIVE=[], LST=[], LSTITEMS=[], CIRCLE=[], CIRCLEITEMS=[], CTGITEMS=[], CFFOLDERS=[], CFITEMS=[], SITES=[
     {t:'CTGMovies', q:'সাইট', c:'বাইরের সাইট', ext:'https://ctgmovies.com/',
      d:'মুভি · সিরিজ · লাইভ'},
     {t:'Circle FTP', q:'সাইট', c:'বাইরের সাইট', ext:'http://new.circleftp.net/',
@@ -279,6 +279,11 @@
     var home=$('#home'); home.innerHTML=''; rows=[];
     var defs=[];
     if(LIVE.length) defs.push({name:'লাইভ টিভি', items:LIVE, sub:LIVE.length+' চ্যানেল', src:['live','bdix']});
+    // public playlists: one row per source, refreshed hourly by playlists.py
+    LST.forEach(function(L){
+      if(!L.items.length) return;
+      defs.push({name:L.name, items:L.items, sub:L.items.length+' চ্যানেল', src:['live','bdix']});
+    });
     if(CIRCLEITEMS.length) defs.push({name:'Circle FTP · নতুন', items:CIRCLEITEMS, sub:CIRCLEITEMS.length+' টাইটেল', src:['circle','bdix']});
     if(CTGITEMS.length) defs.push({name:'CTG Movies', items:CTGITEMS, sub:CTGITEMS.length+' টাইটেল', src:['ctg','bdix']});
     if(CFFOLDERS.length){
@@ -450,7 +455,7 @@
   function runSearch(){
     var q=qEl.value.trim().toLowerCase();
     if(!q) return [];
-    return ITEMS.concat(LIVE).concat(CIRCLEITEMS).concat(CTGITEMS).concat(CFITEMS).filter(function(m){
+    return ITEMS.concat(LIVE).concat(LSTITEMS).concat(CIRCLEITEMS).concat(CTGITEMS).concat(CFITEMS).filter(function(m){
       return (m.t+' '+m.y+' '+m.q+' '+m.c).toLowerCase().indexOf(q)>=0;
     });
   }
@@ -491,22 +496,11 @@
     lastItem=m;
     var target=m.ext||m.u;
     if(!target) return;
-    // Live channels and the outside sites always open in the browser itself, and on
-    // the https page every file has to be handed over (an inline <video> is blocked).
-    if(m.live||m.ext||location.protocol!=='http:'){ closeDetail(); location.href=target; return; }
-
-    var p=$('#player'), v=$('#video');
-    p.classList.add('on'); $('#pErr').classList.remove('on'); armBack();
-    $('#pTitle').textContent=m.t+(m.y?' ('+m.y+')':'');
-    v.src=target;
-    var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){});
-    v.onerror=function(){
-      $('#pErrHead').textContent='এই ফরম্যাটটা ব্রাউজারে চলছে না।';
-      $('#pErrBody').innerHTML='MKV ফাইল সাধারণত টিভি ব্রাউজারে চলে না। একই মুভি OTT Navigator দিয়ে দেখুন —<br>'
-        +'প্লেলিস্ট: <code>jahidnzbd.github.io/dhaka-flix/movies.m3u</code>';
-      $('#pErr').classList.add('on');
-    };
-    closeDetail();
+    // Straight to the file: the browser (or the TV app's own VLC player) opens it
+    // fullscreen. No in-page player, no extra buttons, no way back to the row list
+    // except the remote's own Back.
+    try { closeDetail(); } catch(e){}
+    location.href = target;
   }
   function stopPlay(){ var v=$('#video'); v.pause(); v.removeAttribute('src'); v.load();
     $('#player').classList.remove('on'); }
@@ -745,9 +739,9 @@
   /* ---------------- boot ---------------- */
   function boot(){
     function J(p){ return fetch(p,{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;}); }
-    Promise.all([J('live.json'),J('circle.json'),J('circle-items.json'),J('ctg.json'),J('circle-folders.json'),J('movies.json')])
+    Promise.all([J('live.json'),J('circle.json'),J('circle-items.json'),J('ctg.json'),J('circle-folders.json'),J('movies.json'),J('lists.json')])
     .then(function(res){
-      var L=res[0], C=res[1], CI=res[2], T=res[3], F=res[4], d=res[5];
+      var L=res[0], C=res[1], CI=res[2], T=res[3], F=res[4], d=res[5], PL=res[6];
 
       if(L && L.channels){
         LIVE=L.channels.map(function(a){
@@ -773,7 +767,15 @@
                   th:a[5]||'',ts:0,n:1,st:'',d:'CTGMovies',e:''};
         });
       }
-      if(F && F.folders){
+      if(PL && PL.lists){
+      PL.lists.forEach(function(g){
+        var items=(g.items||[]).map(function(a){
+          return {t:a[0], y:a[1]||'', q:'', c:g.name, u:a[3], th:a[4]||'', ts:0, live:true, n:1, st:''};
+        });
+        if(items.length){ LST.push({name:g.name, items:items, count:items.length}); LSTITEMS=LSTITEMS.concat(items); }
+      });
+    }
+    if(F && F.folders){
         CFFOLDERS=F.folders.map(function(f){
           var items=(f.items||[]).map(function(a){
             return {t:a[0], y:a[1], q:a[2]||'Circle', c:f.name, u:a[4], th:a[5]||'',

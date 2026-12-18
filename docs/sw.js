@@ -37,7 +37,7 @@ self.addEventListener('fetch', function (e) {
 
   // the page itself, the catalogue and the app shell must never be frozen by the cache
   if (e.request.mode === 'navigate' || url.pathname.endsWith('/index.html')
-      || url.pathname.endsWith('/movies.json') || url.pathname.endsWith('/live.json') || url.pathname.endsWith('/circle.json') || url.pathname.endsWith('/circle-items.json') || url.pathname.endsWith('/circle-folders.json') || url.pathname.endsWith('/ctg.json')) {
+      || url.pathname.endsWith('/movies.json') || url.pathname.endsWith('/live.json') || url.pathname.endsWith('/circle.json') || url.pathname.endsWith('/circle-items.json') || url.pathname.endsWith('/circle-folders.json') || url.pathname.endsWith('/lists.json') || url.pathname.endsWith('/ctg.json')) {
     e.respondWith(networkFirst(e.request, DATA));
     return;
   }

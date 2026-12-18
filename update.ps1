@@ -45,6 +45,11 @@ try {
     $circ = Invoke-Native 'python' @('circle.py')
     Write-Log ("circle: " + ($circ.out -replace "`r?`n", ' | '))
 
+    # public M3U playlists (Toffee, Willow, SonyLIV, AynaOTT ...). Their signed
+    # links expire, so this one has to run every hour, not with the heavy crawls.
+    $pl = Invoke-Native 'python' @('playlists.py')
+    Write-Log ("playlists: " + ($pl.out -replace "`r?`n", ' | '))
+
     # the two BDIX catalogues are heavy crawls: refresh them when they are 6 h old
     # (an "hour % 6" test silently skipped whole days when the task ran at :02 past)
     $stale = $true

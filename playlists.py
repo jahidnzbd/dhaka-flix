@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Public M3U playlists -> one category row each in the TV app.
+
+The list owners refresh their playlists themselves, so this only mirrors the
+current channel set into docs/lists.json. Run hourly (update.ps1).
+"""
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+
+sys.stdout.reconfigure(encoding="utf-8")
+
+OUT = "docs/lists.json"
+UA = "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"
+
+# (display name, url)  -- the display name is the row heading on the TV
+SOURCES = [
+    ("Toffee Live", "https://raw.githubusercontent.com/srhady/toffee-bd/refs/heads/main/toffee_playlist.m3u"),
+    ("Willow Cricket", "https://raw.githubusercontent.com/srhady/willow-event/refs/heads/main/live_sports.m3u"),
+    ("Prime Video Sports", "https://raw.githubusercontent.com/srhady/willow-event/refs/heads/main/primevideo_sports.m3u"),
+    ("SonyLIV", "https://raw.githubusercontent.com/srhady/SonyLiv/refs/heads/main/sonyliv_playlist.m3u"),
+    ("Crichd Live Event", "https://raw.githubusercontent.com/srhady/crichd-speical-live-event/refs/heads/main/playlist.m3u"),
+    ("BDxTV", "https://raw.githubusercontent.com/abusaeeidx/BDxTV/refs/heads/main/playlist_s.m3u"),
+    ("Toffee (auto)", "https://raw.githubusercontent.com/sm-monirulislam/Toffee-Auto-Update/refs/heads/main/toffee_playlist.m3u"),
+    ("Live Sports Data", "https://raw.githubusercontent.com/sm-monirulislam/Upcoming-and-Live-Sports-Data/refs/heads/main/Sports_data.m3u"),
+    ("Tapmad", "https://raw.githubusercontent.com/sm-monirulislam/Tapmad_Auto_Update_Playlist/refs/heads/main/tapmad_sm.m3u"),
+    ("SonyLIV Events", "https://raw.githubusercontent.com/sm-monirulislam/SonyLiv_Event_Playlist/refs/heads/main/sonyLiv.m3u"),
+    ("AynaOTT", "https://raw.githubusercontent.com/sm-monirulislam/AynaOTT_Auto_Update_Playlist/refs/heads/main/aynaott.m3u"),
+    ("Jago BD", "https://raw.githubusercontent.com/sm-monirulislam/jago_bd_auto_update_playlist-/refs/heads/main/jago_bd_main.m3u"),
+]
+
+ATTR = re.compile(r'([a-zA-Z0-9_-]+)="([^"]*)"')
+COUNTRIES = {"BD", "IN", "PK", "US", "UK", "GB", "AE", "SA", "NP", "BT", "LK", "MY", "SG"}
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def is_stream(u):
+    if not u:
+        return False
+    ul = u.lower()
+    if ul.startswith("acestream://") or ul.startswith("rtmp://"):
+        return False
+    return ul.startswith("http://") or ul.startswith("https://")
+
+
+def parse(text):
+    """#EXTINF:<dur> attrs,Name  followed by the URL line."""
+    items, seen = [], set()
+    name, logo, group = None, "", ""
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if line.upper().startswith("#EXTINF"):
+            head, _, title = line.partition(",")
+            attrs = dict(ATTR.findall(head))
+            name = title.strip() or attrs.get("tvg-name", "").strip()
+            logo = attrs.get("tvg-logo", "").strip()
+            group = attrs.get("group-title", "").strip()
+            continue
+        if line.startswith("#"):
+            continue
+        if name is not None and is_stream(line):
+            url = line.split("|")[0].strip() if "|" in line.split("?")[0] else line
+            if url not in seen:
+                seen.add(url)
+                items.append([name or "Live", group, "", url, logo, 0])
+        name, logo, group = None, "", ""
+    return items
+
+
+def main():
+    lists, total = [], 0
+    for title, url in SOURCES:
+        try:
+            items = parse(fetch(url))
+        except Exception as e:
+            print(f"  ! {title}: {e}")
+            items = []
+        if not items:
+            print(f"  - {title}: 0 (kept previous if any)")
+            continue
+        lists.append({"name": title, "src": url, "count": len(items), "items": items})
+        total += len(items)
+        print(f"  + {title}: {len(items)}")
+
+    # never wipe a working catalogue because every source failed at once
+    if not lists:
+        print("no list fetched - previous lists.json kept")
+        return 1
+
+    data = {"generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "count": total, "lists": lists}
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"wrote {OUT}: {len(lists)} lists, {total} channels, "
+          f"{os.path.getsize(OUT) // 1024} KB")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
