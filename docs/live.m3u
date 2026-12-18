@@ -20,8 +20,6 @@ http://10.20.30.40:8088/209/index.m3u8
 http://10.20.30.40:8088/301/index.m3u8
 #EXTINF:-1 tvg-id="302" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/302-star-jalsha.png",Star Jalsha
 http://10.20.30.40:8088/302/index.m3u8
-#EXTINF:-1 tvg-id="303" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/303-jalsha-movies.png",Jalsha Movies
-http://10.20.30.40:8088/303/index.m3u8
 #EXTINF:-1 tvg-id="304" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/304-colors-bangla.png",Colors Bangla
 http://10.20.30.40:8088/304/index.m3u8
 #EXTINF:-1 tvg-id="306" group-title="Bangla" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/306-sony-aath.png",Sony Aath
@@ -32,8 +30,6 @@ http://10.20.30.40:8088/501/index.m3u8
 http://10.20.30.40:8088/503/index.m3u8
 #EXTINF:-1 tvg-id="801" group-title="English" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/801-discovery.png",Discovery
 http://10.20.30.40:8088/801/index.m3u8
-#EXTINF:-1 tvg-id="401" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/401-star-plus.png",Star Plus
-http://10.20.30.40:8088/401/index.m3u8
 #EXTINF:-1 tvg-id="402" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/402-star-gold.png",Star Gold
 http://10.20.30.40:8088/402/index.m3u8
 #EXTINF:-1 tvg-id="403" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/403-sony-entertainment.png",Sony Entertainment
@@ -62,10 +58,6 @@ http://10.20.30.40:8088/106/index.m3u8
 http://10.20.30.40:8088/110/index.m3u8
 #EXTINF:-1 tvg-id="115" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/115-star-sports-2.png",Star Sports 2
 http://10.20.30.40:8088/115/index.m3u8
-#EXTINF:-1 tvg-id="119" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/119-sony-ten-1.png",Sony Ten 1
-http://10.20.30.40:8088/119/index.m3u8
-#EXTINF:-1 tvg-id="120" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/120-sony-ten-2.png",Sony Ten 2
-http://10.20.30.40:8088/120/index.m3u8
 #EXTINF:-1 tvg-id="121" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/121-sony-ten-3.png",Sony Ten 3
 http://10.20.30.40:8088/121/index.m3u8
 #EXTINF:-1 tvg-id="123" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/123-star-sports-select-1.png",Star Sports Select 1
