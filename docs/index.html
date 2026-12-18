@@ -491,6 +491,15 @@
     paintFocus();
   }
 
+  /* ---------------- toast ---------------- */
+  var toastT=null;
+  function toast(msg){
+    var t=$('#toast'); if(!t) return;
+    t.textContent=msg; t.classList.add('on');
+    if(toastT) clearTimeout(toastT);
+    toastT=setTimeout(function(){ t.classList.remove('on'); }, 4500);
+  }
+
   /* ---------------- player ---------------- */
   var lastItem=null;
   function play(m){
@@ -501,6 +510,7 @@
     // fullscreen. No in-page player, no extra buttons, no way back to the row list
     // except the remote's own Back.
     try { closeDetail(); } catch(e){}
+    if(m.drm){ toast('এই ম্যাচটা DRM-protected — Kodi (TV সেকশন) বা OTT Navigator-এ চলবে'); return; }
     location.href = target;
   }
   function stopPlay(){ var v=$('#video'); v.pause(); v.removeAttribute('src'); v.load();
@@ -771,7 +781,9 @@
       if(PL && PL.lists){
       PL.lists.forEach(function(g){
         var items=(g.items||[]).map(function(a){
-          return {t:a[0], y:a[1]||'', q:'', c:g.name, u:a[3], th:a[4]||'', ts:0, live:true, n:1, st:''};
+          var props=(a[6]||[]).join(' ');
+          return {t:a[0], y:a[1]||'', q:'', c:g.name, u:a[3], th:a[4]||'', ts:0, live:true, n:1, st:'',
+                  drm:props.indexOf('license_key')>=0};
         });
         if(items.length){ LST.push({name:g.name, items:items, count:items.length}); LSTITEMS=LSTITEMS.concat(items); }
       });

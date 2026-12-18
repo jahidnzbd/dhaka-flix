@@ -53,9 +53,10 @@ def is_stream(u):
 
 
 def parse(text):
-    """#EXTINF:<dur> attrs,Name  followed by the URL line."""
+    """#EXTINF:<dur> attrs,Name  followed by optional #KODIPROP/#EXTVLCOPT and the URL."""
     items, seen = [], set()
     name, logo, group = None, "", ""
+    props = []
     for raw in text.splitlines():
         line = raw.strip()
         if not line:
@@ -66,6 +67,10 @@ def parse(text):
             name = title.strip() or attrs.get("tvg-name", "").strip()
             logo = attrs.get("tvg-logo", "").strip()
             group = attrs.get("group-title", "").strip()
+            props = []
+            continue
+        if line.startswith("#KODIPROP") or line.startswith("#EXTVLCOPT"):
+            props.append(line)          # ClearKey / user-agent hints, keep verbatim
             continue
         if line.startswith("#"):
             continue
@@ -73,8 +78,8 @@ def parse(text):
             url = line.split("|")[0].strip() if "|" in line.split("?")[0] else line
             if url not in seen:
                 seen.add(url)
-                items.append([name or "Live", group, "", url, logo, 0])
-        name, logo, group = None, "", ""
+                items.append([name or "Live", group, "", url, logo, 0, list(props)])
+        name, logo, group, props = None, "", "", []
     return items
 
 
@@ -87,6 +92,8 @@ def write_m3u(lists, path="docs/lists.m3u"):
             g = (L["name"] + (" / " + group if group else "")).replace('"', "'")
             lg = (' tvg-logo="%s"' % logo.replace('"', "'")) if logo else ""
             lines.append('#EXTINF:-1 group-title="%s"%s,%s' % (g, lg, title.replace(",", " ")))
+            for prop in (it[6] if len(it) > 6 else []):
+                lines.append(prop)
             lines.append(url)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
@@ -109,6 +116,47 @@ def write_kodi(live_path="docs/live.m3u", lists_path="docs/lists.m3u",
         f.write("# Dhaka Flix - Kodi / IPTV Simple Client (live TV + public playlists)\n")
         f.write("\n".join(body) + "\n")
     return out
+
+
+MOV_CAP = 60          # newest titles per category kept in the Kodi playlist
+SITE = "https://jahidnzbd.github.io/dhaka-flix/"
+
+
+def movie_entries(cap=MOV_CAP):
+    """[title, group, '', url, logo, 0, []] rows from movies.json, newest first."""
+    path = os.path.join("docs", "movies.json")
+    if not os.path.exists(path):
+        return []
+    try:
+        d = json.load(open(path, encoding="utf-8"))
+    except Exception:
+        return []
+    rows = d.get("movies") or []
+    per, seen = {}, {}
+    for r in rows:
+        try:
+            title, cat, url, th = r[0], r[3], r[4], (r[11] if len(r) > 11 else "")
+        except Exception:
+            continue
+        if not url:
+            continue
+        per.setdefault(cat, 0)
+        if per[cat] >= cap:
+            continue
+        per[cat] += 1
+        logo = (SITE + th) if th else ""
+        key = (title or "").lower()
+        if key in seen:
+            continue
+        seen[key] = 1
+        group = "Movie - " + str(cat)
+        year = r[1] if len(r) > 1 else ""
+        name = str(title) + (" (" + str(year) + ")" if year else "")
+        entries.append([name, group, "", url, logo, 0, []])
+    return entries
+
+
+entries = []
 
 
 def main():
@@ -142,6 +190,17 @@ def main():
     print(f"wrote {m3u} ({os.path.getsize(m3u) // 1024} KB)")
     kodi = write_kodi()
     print(f"wrote {kodi} ({os.path.getsize(kodi) // 1024} KB)")
+    # newest movies joined into the same Kodi playlist (group-title = category)
+    movs = movie_entries()
+    if movs:
+        merged = {"name": "Movies", "items": movs}
+        write_m3u([merged], "docs/_movies_tmp.m3u")
+        with open("docs/kodi.m3u", "a", encoding="utf-8") as f:
+            for line in open("docs/_movies_tmp.m3u", encoding="utf-8").read().splitlines():
+                if line.strip() and not line.startswith("#EXTM3U"):
+                    f.write(line + "\n")
+        os.remove("docs/_movies_tmp.m3u")
+        print(f"kodi.m3u: + {len(movs)} newest movies ({len(set(m[1] for m in movs))} groups)")
     return 0
 
 
