@@ -78,6 +78,21 @@ def parse(text):
     return items
 
 
+def write_m3u(lists, path="docs/lists.m3u"):
+    """One combined playlist: group-title = the source list, so Kodi shows tabs."""
+    lines = ["#EXTM3U", "# Dhaka Flix - public playlists (Toffee, Willow, SonyLIV, AynaOTT ...)"]
+    for L in lists:
+        for it in L["items"]:
+            title, group, _q, url, logo = it[0], it[1], it[2], it[3], it[4]
+            g = (L["name"] + (" / " + group if group else "")).replace('"', "'")
+            lg = (' tvg-logo="%s"' % logo.replace('"', "'")) if logo else ""
+            lines.append('#EXTINF:-1 group-title="%s"%s,%s' % (g, lg, title.replace(",", " ")))
+            lines.append(url)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+    return path
+
+
 def main():
     lists, total = [], 0
     for title, url in SOURCES:
@@ -104,6 +119,9 @@ def main():
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     print(f"wrote {OUT}: {len(lists)} lists, {total} channels, "
           f"{os.path.getsize(OUT) // 1024} KB")
+    # Kodi / OTT Navigator cannot read lists.json, they want a playlist file
+    m3u = write_m3u(lists)
+    print(f"wrote {m3u} ({os.path.getsize(m3u) // 1024} KB)")
     return 0
 
 
