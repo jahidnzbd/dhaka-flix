@@ -16,7 +16,7 @@ for path in glob.glob(os.path.join(SRV, "*.json")):
         d = json.load(open(path, encoding="utf-8"))
     except Exception:
         continue
-    if not d.get("movies"):
+    if not d.get("movies") or (d.get("count") or 0) < 20:
         continue
     out.append({"id": base, "name": d.get("name", base), "count": d.get("count", 0),
                 "categories": [c["name"] for c in d.get("categories", [])]})

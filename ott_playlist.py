@@ -47,9 +47,45 @@ def server_files():
             d = json.load(open(p, encoding="utf-8"))
         except Exception:
             continue
-        if d.get("movies"):
+        if d.get("movies") and (d.get("count") or 0) >= 20:
             out.append((ORDER.index(sid) if sid in ORDER else 99, sid, d))
     out.sort(key=lambda t: (t[0], t[1]))
+    return out
+
+
+def circle_entries():
+    """Circle FTP folders (docs/circle-folders.json) -> one group per folder."""
+    p = os.path.join(DOCS, "circle-folders.json")
+    if not os.path.exists(p):
+        return []
+    try:
+        d = json.load(open(p, encoding="utf-8"))
+    except Exception:
+        return []
+    out = []
+    for f in d.get("folders", []):
+        fname = f.get("name", "")
+        for it in f.get("items", []):
+            title, year, qual, folder, url = it[0], it[1], it[2], it[3], it[4]
+            label = " ".join(x for x in (title, year, qual) if x)
+            out.append((f"Circle FTP · {fname or folder}", label, url))
+    return out
+
+
+def ctg_entries():
+    """CTG Movies (docs/ctg.json) -> one group per shelf."""
+    p = os.path.join(DOCS, "ctg.json")
+    if not os.path.exists(p):
+        return []
+    try:
+        d = json.load(open(p, encoding="utf-8"))
+    except Exception:
+        return []
+    out = []
+    for it in d.get("items", []):
+        title, year, folder, url = it[0], it[1], it[3], it[4]
+        label = " ".join(x for x in (title, year) if x)
+        out.append((f"CTG · {folder or 'Movies'}", label, url))
     return out
 
 
@@ -64,6 +100,13 @@ def main():
     lines = ["#EXTM3U"]
     lines.extend(base)
     base_n = sum(1 for x in base if x.startswith("#EXTINF"))
+
+    # Circle FTP and CTG Movies are separate catalogues, not part of kodi.m3u
+    circ = circle_entries()
+    ctg = ctg_entries()
+    for group, label, url in circ + ctg:
+        lines.append(f'#EXTINF:-1 group-title="{group}",{label}')
+        lines.append(url)
 
     added, per = 0, []
     for _, sid, d in server_files():
@@ -85,7 +128,8 @@ def main():
     print(json.dumps({
         "file": "docs/ott.m3u",
         "base_from": src, "base_entries": base_n,
-        "server_entries": added, "total": base_n + added,
+        "circle_entries": len(circ), "ctg_entries": len(ctg),
+        "server_entries": added, "total": base_n + len(circ) + len(ctg) + added,
         "servers": per, "kb": round(os.path.getsize(OUT) / 1024),
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%S"),
     }, ensure_ascii=False))

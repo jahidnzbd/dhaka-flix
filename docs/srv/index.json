@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-18T20:14:37",
+ "generatedAt": "2026-12-18T20:29:49",
  "servers": [
   {
    "id": "flx7",
@@ -33,20 +33,85 @@
    ]
   },
   {
-   "id": "ftp1",
-   "name": "FTPBD 1",
-   "count": 1,
-   "categories": [
-    "Console-Games"
-   ]
-  },
-  {
    "id": "ftp2",
    "name": "FTPBD 2",
    "count": 850,
    "categories": [
     "English-Movies",
     "3D-Movies"
+   ]
+  },
+  {
+   "id": "ftp3",
+   "name": "FTPBD 3",
+   "count": 3300,
+   "categories": [
+    "South-Indian-Movies",
+    "Hindi-Movies",
+    "Foreign-Language-Movies",
+    "Bangla-Collection",
+    "Hindi-TV-Series",
+    "South-Indian-TV-Serias"
+   ]
+  },
+  {
+   "id": "ftp4",
+   "name": "FTPBD 4",
+   "count": 777,
+   "categories": [
+    "Tutorial",
+    "English-Foreign-TV-Series"
+   ]
+  },
+  {
+   "id": "ftp5",
+   "name": "FTPBD 5",
+   "count": 1858,
+   "categories": [
+    "Animation-Movies",
+    "Documentary",
+    "Anime-Cartoon-TV-Series"
+   ]
+  },
+  {
+   "id": "ftp7",
+   "name": "FTPBD 7",
+   "count": 372,
+   "categories": [
+    "WWE-Wrestling",
+    "Awards-TV-Shows",
+    "All-Elite-Wrestling-(AEW)",
+    "SOFTWARE-COLLECTION",
+    "Ultimate-Fighting-Championship-(UFC)"
+   ]
+  },
+  {
+   "id": "disc1",
+   "name": "Discovery 1",
+   "count": 819,
+   "categories": [
+    "Movies",
+    "Zpending",
+    "E-Books",
+    "Comics"
+   ]
+  },
+  {
+   "id": "disc2",
+   "name": "Discovery 2",
+   "count": 1021,
+   "categories": [
+    "Animation Tv Series",
+    "Hindi Web Series",
+    "Awards Tv Shows",
+    "Documentry",
+    "Bangla Web Series",
+    "Dubbed Tv Series",
+    "Tv Special & Shows",
+    "WWE And AEW Wrestling",
+    "South Indian Tv Series",
+    "Sports",
+    "Zpending"
    ]
   }
  ]

@@ -17,11 +17,76 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
+from html import unescape
+import urllib.parse
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import scan  # noqa: E402
+
+# ---------------------------------------------------------------- listings
+# scan.parse_rows only knows h5ai's fallback table.  Some BDIX boxes are plain
+# Apache autoindex ("Index of /"), which is a different table shape: those came
+# back as "0 titles" and looked empty even though the folders were right there.
+_TR = re.compile(r"<tr[^>]*>(.*?)</tr>", re.S | re.I)
+_A = re.compile(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', re.S | re.I)
+_TD = re.compile(r"<td[^>]*>(.*?)</td>", re.S | re.I)
+_TAG = re.compile(r"<[^>]+>")
+_ORIG_PARSE = scan.parse_rows
+
+
+_PRE_A = re.compile(r'<a href="([^"]+)">([^<]*)</a>([^<]*)', re.I)
+_MON = {m: k for k, m in enumerate(
+    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
+
+def parse_any(html):
+    rows = _ORIG_PARSE(html)
+    if rows:
+        return rows
+    out = []
+    for tr in _TR.findall(html):
+        m = _A.search(tr)
+        if not m:
+            continue
+        href = m.group(1).strip()
+        name = unescape(_TAG.sub("", m.group(2)).strip())
+        if (not href or href.startswith(("?", "#", "javascript:", "mailto:"))
+                or "://" in href or href in ("../", "/")
+                or name.lower() in ("parent directory", "..", ".")):
+            continue
+        date = size = ""
+        for cell in (_TAG.sub("", c).strip() for c in _TD.findall(tr)):
+            if re.match(r"^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}", cell):
+                date = cell[:16]
+            elif re.match(r"^[\d.,]+\s*[KMGT]?i?B$", cell, re.I):
+                size = cell
+        out.append({"href": href, "name": name, "date": date, "size": size})
+    if out:
+        return out
+    # classic Apache "Index of /" - names live inside <pre>, one <a> per line
+    for href, txt, tail in _PRE_A.findall(html):
+        href = href.strip()
+        if (not href or href.startswith(("?", "#", "javascript:", "mailto:"))
+                or "://" in href or href in ("../", "/")):
+            continue
+        raw = urllib.parse.unquote(href.rstrip("/").split("/")[-1])
+        name = unescape(raw or _TAG.sub("", txt).strip())
+        if not name or name in (".", ".."):
+            continue
+        date = size = ""
+        m = re.search(r"(\d{2})-([A-Za-z]{3})-(\d{4})\s+(\d{2}:\d{2})", tail)
+        if m and m.group(2) in _MON:
+            date = "%s-%02d-%s %s" % (m.group(3), _MON[m.group(2)], m.group(1), m.group(4))
+        ms = re.search(r"(\d+(?:\.\d+)?\s*[KMGT])\s*$", tail.strip())
+        if ms:
+            size = ms.group(1) + "B"
+        out.append({"href": href, "name": name, "date": date, "size": size})
+    return out
+
+
+scan.parse_rows = parse_any
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "docs", "srv")
@@ -42,15 +107,82 @@ SERVERS = [
     {"id": "disc1", "name": "Discovery 1",   "root": "http://cdn1.discoveryftp.net/"},
     {"id": "disc2", "name": "Discovery 2",   "root": "http://cdn2.discoveryftp.net/"},
     {"id": "amad",  "name": "Amader FTP",    "root": "http://amaderftp.net/"},
-    {"id": "ctgm",  "name": "CTG Media",     "root": "https://media.ctgfun.com/disk3/"},
+    {"id": "ctgm",  "name": "CTG Media",     "root": "https://media.ctgfun.com/"},
     {"id": "n48",   "name": "File Server",   "root": "http://146.196.48.10/FILE--SERVER/"},
 ]
 
 
-def build_server(srv, depth, workers, cap_per_cat):
-    cache = scan.Cache(os.path.join(CACHE, f"srv-{srv['id']}.json"))
+def crawl_generic(root, cache, workers, max_depth):
+    """Same record shape as scan.crawl, but relative links resolve correctly."""
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    from urllib.parse import urljoin
+
+    root = root if root.endswith("/") else root + "/"
+    files, errors, seen = [], [], set()
+    level = [(root, 0, "")]
+
+    def read(url):
+        rows = cache.get(url)
+        if rows is None:
+            rows = parse_any(scan.fetch(url))
+            cache.put(url, rows, str(len(rows)))
+        return rows
+
+    while level:
+        nxt = []
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futs = {}
+            for url, depth, trail in level:
+                if url in seen:
+                    continue
+                seen.add(url)
+                futs[pool.submit(read, url)] = (url, depth, trail)
+            for fut in as_completed(futs):
+                url, depth, trail = futs[fut]
+                try:
+                    rows = fut.result()
+                except Exception as e:  # noqa: BLE001
+                    errors.append(str(e))
+                    continue
+                for row in rows:
+                    href, name = row["href"], row["name"]
+                    child = urljoin(url, href)
+                    child_trail = f"{trail}/{name}" if trail else name
+                    if href.endswith("/"):
+                        if name.lower() in scan.SKIP_DIR:
+                            continue
+                        if depth + 1 <= max_depth:
+                            nxt.append((child, depth + 1, child_trail))
+                        continue
+                    ext = os.path.splitext(name)[1].lower()
+                    if ext in scan.IMAGE_EXT and scan.is_poster_name(name):
+                        kind = "image"
+                    elif ext in scan.MEDIA_EXT:
+                        kind = "video"
+                    else:
+                        continue
+                    files.append({
+                        "name": name, "url": child, "path": child_trail,
+                        "depth": depth, "date": row.get("date", ""),
+                        "sizeText": row.get("size", ""),
+                        "size": scan.parse_size(row.get("size", "")),
+                        "ext": ext.lstrip("."), "kind": kind,
+                    })
+        level = sorted(set(nxt))
+    return files, errors
+
+
+def build_server(srv, depth, workers, cap_per_cat, fresh=False):
+    if fresh:
+        # a throw-away cache: re-reading a listing the old parser already stored
+        # as "empty" would keep the server looking empty for ever
+        import tempfile
+        cache = scan.Cache(os.path.join(
+            tempfile.gettempdir(), f"srv-{srv['id']}-{int(time.time())}.json"))
+    else:
+        cache = scan.Cache(os.path.join(CACHE, f"srv-{srv['id']}.json"))
     t0 = time.time()
-    files, errors = scan.crawl(srv["root"], cache, workers, depth, None, verbose=False)
+    files, errors = crawl_generic(srv["root"], cache, workers, depth)
     movies = scan.build(files, srv["root"])
     cache.save()
 
@@ -105,6 +237,8 @@ def main():
     ap.add_argument("--workers", type=int, default=24)
     ap.add_argument("--cap-per-cat", type=int, default=400,
                     help="keep the newest N titles per category (0 = everything)")
+    ap.add_argument("--fresh", action="store_true",
+                    help="ignore the saved listings cache (use after a parser fix)")
     args = ap.parse_args()
 
     os.makedirs(OUT, exist_ok=True)
@@ -115,7 +249,7 @@ def main():
     for srv in todo:
         print(f"== {srv['id']} {srv['root']}", flush=True)
         try:
-            payload = build_server(srv, args.depth, args.workers, args.cap_per_cat)
+            payload = build_server(srv, args.depth, args.workers, args.cap_per_cat, args.fresh)
         except Exception as e:  # noqa: BLE001
             print(f"   FAILED {type(e).__name__}: {e}", flush=True)
             continue
