@@ -30,7 +30,17 @@
     border-radius:12px;padding:11px 18px;font-size:17px;color:var(--dim)}
   .pill.focus,.pill:hover{outline:3px solid #fff;outline-offset:2px;color:#fff}
 
-  main{padding:96px 34px 60px}
+  main{padding:150px 34px 60px}
+
+  /* ---------- category tabs ---------- */
+  .tabs{position:fixed;top:76px;left:0;right:0;height:56px;z-index:29;display:flex;align-items:center;
+    gap:10px;padding:0 34px;background:#0a0c10;border-bottom:1px solid var(--line);overflow-x:auto;
+    scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;padding:9px 22px;border-radius:999px;background:var(--bg2);
+    border:1px solid var(--line);font-size:17px;font-weight:600;color:var(--dim);white-space:nowrap}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tab.focus,.tab:hover{outline:4px solid #fff;outline-offset:2px;color:#fff}
 
   /* ---------- rows ---------- */
   .row{margin-bottom:30px}
@@ -43,7 +53,7 @@
 
   .card{flex:0 0 auto;width:178px;border-radius:12px;background:var(--card);overflow:hidden;
     border:1px solid var(--line);text-align:left;transition:transform .12s,box-shadow .12s;
-    scroll-margin-top:92px;scroll-margin-bottom:18px}
+    scroll-margin-top:156px;scroll-margin-bottom:18px}
   .card .art{position:relative;width:100%;aspect-ratio:2/3;display:flex;align-items:center;
     justify-content:center;font-weight:800;font-size:42px;color:#fff;text-shadow:0 4px 16px rgba(0,0,0,.6)}
   .card .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 48%,rgba(0,0,0,.7))}
@@ -130,6 +140,8 @@
   <div class="pill" id="stamp" style="pointer-events:none">—</div>
 </header>
 
+<div class="tabs" id="tabs"></div>
+
 <main id="main">
   <section id="searchWrap" style="display:none">
     <div class="crumb"><h1 id="searchTitle">খোঁজ</h1><span id="searchCount"></span></div>
@@ -210,6 +222,9 @@
     {t:'BAS Live TV', q:'সাইট', c:'বাইরের সাইট', ext:'http://movie.basnetbd.com/',
      d:'লাইভ টিভি'}
   ];
+  var TABS=[{id:'home',t:'হোম'},{id:'live',t:'লাইভ টিভি'},{id:'bdix',t:'বিডিআইএক্স'},
+            {id:'flx',t:'ঢাকা ফ্লিক্স'},{id:'circle',t:'Circle FTP'},{id:'ctg',t:'CTG TV'}];
+  var TAB='home', tabEls=[], tabFocus=false, tabIdx=0;
   var mode='home', cur=null;           // focus state
   var focusRow=0, focusCol=0;
   var gridItems=[], gridShown=0, gridKey=null, GRID_PAGE=60;
@@ -263,31 +278,32 @@
   function buildHome(){
     var home=$('#home'); home.innerHTML=''; rows=[];
     var defs=[];
-    if(LIVE.length) defs.push({name:'লাইভ টিভি', items:LIVE, sub:LIVE.length+' চ্যানেল'});
-    if(CIRCLEITEMS.length) defs.push({name:'Circle FTP · নতুন', items:CIRCLEITEMS, sub:CIRCLEITEMS.length+' টাইটেল'});
-    if(CTGITEMS.length) defs.push({name:'CTG Movies', items:CTGITEMS, sub:CTGITEMS.length+' টাইটেল'});
+    if(LIVE.length) defs.push({name:'লাইভ টিভি', items:LIVE, sub:LIVE.length+' চ্যানেল', src:['live','bdix']});
+    if(CIRCLEITEMS.length) defs.push({name:'Circle FTP · নতুন', items:CIRCLEITEMS, sub:CIRCLEITEMS.length+' টাইটেল', src:['circle','bdix']});
+    if(CTGITEMS.length) defs.push({name:'CTG Movies', items:CTGITEMS, sub:CTGITEMS.length+' টাইটেল', src:['ctg','bdix']});
     if(CFFOLDERS.length){
       // a Circle folder with the same name as a DhakaFlix category gets a suffix
       var catNames={};
       (DATA.categories||[]).forEach(function(c){ catNames[String(c.name).trim().toLowerCase()]=1; });
       CFFOLDERS.slice(0,14).forEach(function(f){
         var nm=f.name, dup=catNames[String(f.name).trim().toLowerCase()];
-        defs.push({name: dup? (nm+' · Circle FTP') : nm, items:f.items, sub:f.count+' টাইটেল'});
+        defs.push({name: dup? (nm+' · Circle FTP') : nm, items:f.items, sub:f.count+' টাইটেল', src:['circle','bdix']});
       });
       defs.push({name:'Circle FTP · সব ফোল্ডার', items:CFFOLDERS.map(function(f){
           return {t:f.name, y:f.count+' টাইটেল', q:'ফোল্ডার', c:f.name,
                   d:'Circle FTP · ফোল্ডার', __folder:f.items};
-        }), sub:CFFOLDERS.length+' ফোল্ডার', key:null});
+        }), sub:CFFOLDERS.length+' ফোল্ডার', key:null, src:['circle','bdix']});
     }
-    if(CIRCLE.length) defs.push({name:'Circle FTP (সাইট)', items:CIRCLE, sub:CIRCLE.length+' ফোল্ডার'});
-    defs.push({name:'সদ্য যোগ হয়েছে', items:latest.slice(0,30), sub:'নতুন আগে'});
+    if(CIRCLE.length) defs.push({name:'Circle FTP (সাইট)', items:CIRCLE, sub:CIRCLE.length+' ফোল্ডার', src:['circle','bdix']});
+    defs.push({name:'সদ্য যোগ হয়েছে', items:latest.slice(0,30), sub:'নতুন আগে', src:['flx']});
     (DATA.categories||[]).forEach(function(c){
-      defs.push({name:c.name, items:(byCat[c.name]||[]).slice(0,60), sub:c.count+' টাইটেল', key:c.name});
+      defs.push({name:c.name, items:(byCat[c.name]||[]).slice(0,60), sub:c.count+' টাইটেল', key:c.name, src:['flx']});
     });
-    if(SITES.length) defs.push({name:'আরও সাইট (BDIX)', items:SITES, sub:'সরাসরি খুলবে'});
+    if(SITES.length) defs.push({name:'আরও সাইট (BDIX)', items:SITES, sub:'সরাসরি খুলবে', src:['bdix']});
 
     defs.forEach(function(d,ri){
       if(!d.items.length) return;
+      if(TAB!=='home' && (d.src||[]).indexOf(TAB)<0) return;
       var sec=document.createElement('section'); sec.className='row';
       var head=document.createElement('div'); head.className='rowhead';
       head.innerHTML='<h2>'+esc(d.name)+'</h2><em>'+esc(d.sub||'')+'</em>';
@@ -309,7 +325,39 @@
       rows.push({el:sec, track:track, cards:cards, key:d.key||null, name:d.name});
     });
     focusRow=Math.min(focusRow, rows.length-1); focusCol=0;
+    if(!rows.length){
+      home.innerHTML='<div class="empty">এই ক্যাটাগরিতে এখন কিছু নেই।</div>';
+    }
     paintFocus();
+  }
+
+  /* ---------------- category tabs ---------------- */
+  function buildTabs(){
+    var box=$('#tabs'); box.innerHTML=''; tabEls=[];
+    TABS.forEach(function(t,i){
+      var b=document.createElement('button');
+      b.type='button'; b.className='tab'+(t.id===TAB?' on':''); b.textContent=t.t;
+      b.__tab=t.id;
+      b.addEventListener('click',function(){ selectTab(t.id); });
+      box.appendChild(b); tabEls.push(b);
+    });
+  }
+  function paintTabs(){
+    tabEls.forEach(function(b,i){
+      b.classList.toggle('on', b.__tab===TAB);
+      b.classList.toggle('focus', tabFocus && i===tabIdx);
+    });
+    if(tabFocus && tabEls[tabIdx] && tabEls[tabIdx].scrollIntoView){
+      tabEls[tabIdx].scrollIntoView({block:'nearest',inline:'center'});
+    }
+  }
+  function tabIndex(id){ for(var i=0;i<TABS.length;i++){ if(TABS[i].id===id) return i; } return 0; }
+  function selectTab(id){
+    TAB=id; tabIdx=tabIndex(id); tabFocus=false;
+    tabEls.forEach(function(b){ b.classList.toggle('on', b.__tab===TAB); });
+    mode='home'; focusRow=0; focusCol=0;
+    buildHome(); paintTabs();
+    if(window.scrollTo) window.scrollTo(0,0);
   }
 
   function paintFocus(){
@@ -329,7 +377,7 @@
       if(document.activeElement!==c) c.focus({preventScroll:true});
       // rows sit below the sticky header: bring the highlight into view vertically
       var b=c.getBoundingClientRect();
-      if(b.top<76 || b.bottom>window.innerHeight-12) c.scrollIntoView({block:'nearest',inline:'nearest'});
+      if(b.top<150 || b.bottom>window.innerHeight-12) c.scrollIntoView({block:'nearest',inline:'nearest'});
     }
     if(mode==='grid'){
       var cards=[].slice.call($('#gridList').children);
@@ -344,7 +392,7 @@
 
   /* ---------------- grid ---------------- */
   function openGrid(list,name){
-    mode='grid'; gridKey=null; focusCol=0; gridShown=0;
+    tabFocus=false; mode='grid'; gridKey=null; focusCol=0; gridShown=0;
     gridItems=list||latest;
     $('#gridTitle').textContent=name;
     $('#gridCount').textContent=gridItems.length+' টাইটেল · নতুন আগে';
@@ -374,7 +422,7 @@
   function openItem(m){ if(!m) return; if(m.__folder){ openGrid(m.__folder, m.t); } else { openDetail(m); } }
 
   function openDetail(m){
-    detailOpen=true; detailItem=m;
+    detailOpen=true; detailItem=m; tabFocus=false;
     var p=PAL[hash(m.t)%PAL.length];
     var d=$('#dPoster');
     d.style.background='linear-gradient(150deg,'+p[0]+','+p[1]+')';
@@ -567,9 +615,18 @@
       else if(a==='ok'){ e.preventDefault(); var sit=scards[focusCol]&&scards[focusCol].__item; openItem(sit); }
       return;
     }
+    if(mode==='home' && tabFocus){
+      if(a==='left'){ tabIdx=Math.max(0,tabIdx-1); e.preventDefault(); paintTabs(); }
+      else if(a==='right'){ tabIdx=Math.min(TABS.length-1,tabIdx+1); e.preventDefault(); paintTabs(); }
+      else if(a==='ok'){ e.preventDefault(); selectTab(TABS[tabIdx].id); }
+      else if(a==='down'){ e.preventDefault(); tabFocus=false; paintTabs(); paintFocus(); }
+      else if(a==='up'){ e.preventDefault(); tabFocus=false; paintTabs(); qEl.focus(); }
+      return;
+    }
     if(mode==='home'){
       var r=rows[focusRow]; if(!r) return;
-      if(a==='up' && focusRow===0){ e.preventDefault(); qEl.focus(); return; }
+      if(tabFocus){ return; }
+      if(a==='up' && focusRow===0){ e.preventDefault(); tabFocus=true; tabIdx=tabIndex(TAB); paintTabs(); return; }
       if(a==='right'){ focusCol=Math.min(r.cards.length-1,focusCol+1); e.preventDefault(); paintFocus(); }
       else if(a==='left'){ focusCol=Math.max(0,focusCol-1); e.preventDefault(); paintFocus(); }
       else if(a==='down'){ if(focusRow<rows.length-1){ focusRow++; focusCol=Math.min(focusCol,rows[focusRow].cards.length-1); } e.preventDefault(); paintFocus(); }
@@ -631,7 +688,7 @@
   function elUnder(x,y){
     var el=document.elementFromPoint(x,y);
     while(el && el!==document.body){
-      if(el.classList && (el.classList.contains('card')||el.classList.contains('btn'))) return el;
+      if(el.classList && (el.classList.contains('card')||el.classList.contains('btn')||el.classList.contains('tab'))) return el;
       el=el.parentNode;
     }
     return null;
@@ -740,6 +797,7 @@
       byCat={}; ITEMS.forEach(function(m){ (byCat[m.c]=byCat[m.c]||[]).push(m); });
       CFFOLDERS.forEach(function(f){ byCat[f.name]=f.items; });
       latest=ITEMS.slice(0,60);
+      buildTabs();
       buildHome();
       if(document.activeElement===qEl) qEl.blur();
       paintFocus();
