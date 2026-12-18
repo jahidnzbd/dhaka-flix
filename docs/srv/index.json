@@ -1,0 +1,53 @@
+{
+ "generatedAt": "2026-12-18T20:14:37",
+ "servers": [
+  {
+   "id": "flx7",
+   "name": "DhakaFlix 7",
+   "count": 1277,
+   "categories": [
+    "English Movies",
+    "Foreign Language Movies",
+    "Kolkata Bangla Movies",
+    "3D Movies"
+   ]
+  },
+  {
+   "id": "flx10",
+   "name": "DhakaFlix 10",
+   "count": 1473,
+   "categories": [
+    "Documentary",
+    "Anime & Cartoon TV Series",
+    "WWE & AEW Wrestling",
+    "Awards & TV Shows",
+    "Tutorial"
+   ]
+  },
+  {
+   "id": "flx12",
+   "name": "DhakaFlix 12",
+   "count": 264,
+   "categories": [
+    "TV-WEB-Series"
+   ]
+  },
+  {
+   "id": "ftp1",
+   "name": "FTPBD 1",
+   "count": 1,
+   "categories": [
+    "Console-Games"
+   ]
+  },
+  {
+   "id": "ftp2",
+   "name": "FTPBD 2",
+   "count": 850,
+   "categories": [
+    "English-Movies",
+    "3D-Movies"
+   ]
+  }
+ ]
+}

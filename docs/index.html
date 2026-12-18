@@ -240,6 +240,8 @@
   ];
   var TABS=[{id:'home',t:'হোম'},{id:'live',t:'লাইভ টিভি'},{id:'bdix',t:'বিডিআইএক্স'},
             {id:'flx',t:'ঢাকা ফ্লিক্স'},{id:'circle',t:'Circle FTP'},{id:'ctg',t:'CTG TV'}];
+  /* extra movie servers (docs/srv/index.json) - one tab each, loaded on demand */
+  var SRVINDEX=[], SVR={}, SRVBYCAT={}, SRVNAMES={};
   var TAB='home', tabEls=[], tabFocus=false, tabIdx=0;
   var mode='home', cur=null;           // focus state
   var focusRow=0, focusCol=0;
@@ -331,13 +333,27 @@
     });
     if(SITES.length) defs.push({name:'আরও সাইট (BDIX)', items:SITES, sub:'সরাসরি খুলবে', src:['bdix']});
 
+    paintDefs(defs, home);
+    if(TAB==='home' && SRVINDEX.length) paintServers(home);
+    finishHome(home);
+  }
+
+  function finishHome(home){
+    focusRow=Math.min(focusRow, rows.length-1); focusCol=0;
+    if(!rows.length){
+      home.innerHTML='<div class="empty">এই ক্যাটাগরিতে এখন কিছু নেই।</div>';
+    }
+    paintFocus();
+  }
+
+  function paintDefs(defs, home){
     defs.forEach(function(d,ri){
       if(d.section){
         var sh=document.createElement('div'); sh.className='sechead'; sh.textContent=d.section;
         home.appendChild(sh); return;
       }
       if(!d.items.length) return;
-      if(TAB!=='home' && (d.src||[]).indexOf(TAB)<0) return;
+      if(TAB!=='home' && TAB.indexOf('srv-')!==0 && (d.src||[]).indexOf(TAB)<0) return;
       var sec=document.createElement('section'); sec.className='row';
       var head=document.createElement('div'); head.className='rowhead';
       head.innerHTML='<h2>'+esc(d.name)+'</h2><em>'+esc(d.sub||'')+'</em>';
@@ -358,11 +374,75 @@
       home.appendChild(sec);
       rows.push({el:sec, track:track, cards:cards, key:d.key||null, name:d.name});
     });
-    focusRow=Math.min(focusRow, rows.length-1); focusCol=0;
-    if(!rows.length){
-      home.innerHTML='<div class="empty">এই ক্যাটাগরিতে এখন কিছু নেই।</div>';
+  }
+
+  /* ---------------- extra movie servers ---------------- */
+  function loadSrv(id, cb){
+    if(SVR[id]){ if(cb) cb(); return; }
+    var home=$('#home');
+    if(home && TAB==='srv-'+id && !rows.length){
+      home.innerHTML='<div class="empty">'+esc(SRVNAMES[id]||id)+' · লোড হচ্ছে…</div>';
     }
-    paintFocus();
+    fetch('srv/'+id+'.json',{cache:'no-store'})
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var items=(d.movies||[]).map(function(a){
+          return {t:a[0],y:a[1],q:a[2],c:a[3],u:a[4],st:a[5],d:a[6],ts:a[7],n:a[8],e:a[9],
+                  p:a[10]||'', th:a[11]||'', srv:id};
+        }).sort(function(x,y){return (y.ts||0)-(x.ts||0);});
+        var byc={};
+        items.forEach(function(m){ (byc[m.c]=byc[m.c]||[]).push(m); });
+        var cats=Object.keys(byc).map(function(k){ return {name:k, items:byc[k]}; })
+          .sort(function(a,b){ return b.items.length-a.items.length; });
+        SVR[id]={name:d.name||id, items:items, cats:cats};
+        SRVBYCAT[id]=byc;
+        if(cb) cb();
+      })
+      .catch(function(){
+        if(home && TAB==='srv-'+id) home.innerHTML='<div class="empty">এই সার্ভার এখন পাওয়া যাচ্ছে না।</div>';
+      });
+  }
+
+  function srvHome(home, id){
+    var S=SVR[id];
+    if(!S){
+      loadSrv(id, function(){ if(TAB==='srv-'+id){ rows=[]; buildHome(); } });
+      return;
+    }
+    var defs=[];
+    defs.push({section:S.name+' · '+S.items.length+' টাইটেল'});
+    defs.push({name:'সদ্য যোগ হয়েছে', items:S.items.slice(0,40), sub:'নতুন আগে'});
+    S.cats.forEach(function(c){
+      defs.push({name:c.name, items:c.items.slice(0,40), sub:c.items.length+' টাইটেল', key:c.name});
+    });
+    paintDefs(defs, home);
+    finishHome(home);
+  }
+
+  function paintServers(home){
+    var servers=SRVINDEX.filter(function(s){ return (s.count||0)>0; });
+    if(!servers.length) return;
+    var sh=document.createElement('div'); sh.className='sechead'; sh.textContent='অন্য মুভি সার্ভার';
+    home.appendChild(sh);
+    var sec=document.createElement('section'); sec.className='row';
+    var head=document.createElement('div'); head.className='rowhead';
+    head.innerHTML='<h2>মুভি সার্ভার</h2><em>'+servers.length+' সার্ভার · আলাদা ট্যাব</em>';
+    sec.appendChild(head);
+    var track=document.createElement('div'); track.className='track'; var cards=[];
+    servers.forEach(function(s){
+      var b=document.createElement('button'); b.type='button'; b.className='card site';
+      var p=PAL[hash(s.name||s.id)%PAL.length];
+      b.innerHTML='<div class="art" style="background:linear-gradient(150deg,'+p[0]+','+p[1]+')">'
+        + '<b style="position:relative;z-index:3">'+esc(ini(s.name||s.id))+'</b>'
+        + '<span class="badge">'+esc((s.count||0)+'')+'</span></div>'
+        + '<div class="txt"><div class="t">'+esc(s.name||s.id)+'</div>'
+        + '<div class="m">'+esc((s.categories||[]).slice(0,2).join(' · ')||'মুভি')+'</div></div>';
+      b.__srv=s.id;
+      b.addEventListener('click',function(){ selectTab('srv-'+b.__srv); });
+      track.appendChild(b); cards.push(b);
+    });
+    sec.appendChild(track); home.appendChild(sec);
+    rows.push({el:sec, track:track, cards:cards, key:null, name:'মুভি সার্ভার'});
   }
 
   /* ---------------- category tabs ---------------- */
@@ -487,7 +567,9 @@
   function runSearch(){
     var q=qEl.value.trim().toLowerCase();
     if(!q) return [];
-    return ITEMS.concat(LIVE).concat(LSTITEMS).concat(CIRCLEITEMS).concat(CTGITEMS).concat(CFITEMS).filter(function(m){
+    var all=ITEMS.concat(LIVE).concat(LSTITEMS).concat(CIRCLEITEMS).concat(CTGITEMS).concat(CFITEMS);
+    Object.keys(SVR).forEach(function(k){ all=all.concat(SVR[k].items); });
+    return all.filter(function(m){
       return (m.t+' '+m.y+' '+m.q+' '+m.c).toLowerCase().indexOf(q)>=0;
     });
   }
@@ -797,9 +879,18 @@
   /* ---------------- boot ---------------- */
   function boot(){
     function J(p){ return fetch(p,{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;}); }
-    Promise.all([J('live.json'),J('circle.json'),J('circle-items.json'),J('ctg.json'),J('circle-folders.json'),J('movies.json'),J('lists.json')])
+    Promise.all([J('live.json'),J('circle.json'),J('circle-items.json'),J('ctg.json'),J('circle-folders.json'),J('movies.json'),J('lists.json'),J('srv/index.json')])
     .then(function(res){
-      var L=res[0], C=res[1], CI=res[2], T=res[3], F=res[4], d=res[5], PL=res[6];
+      var L=res[0], C=res[1], CI=res[2], T=res[3], F=res[4], d=res[5], PL=res[6], SI=res[7];
+
+      if(SI && SI.servers){
+        SI.servers.forEach(function(s){
+          if(!s || !s.id || !(s.count>0)) return;
+          SRVNAMES[s.id]=s.name||s.id;
+          SRVINDEX.push(s);
+          TABS.push({id:'srv-'+s.id, t:s.name||s.id});
+        });
+      }
 
       if(L && L.channels){
         LIVE=L.channels.map(function(a){
@@ -864,7 +955,9 @@
       if(document.activeElement===qEl) qEl.blur();
       paintFocus();
       var extra=(LIVE.length+CIRCLEITEMS.length+CTGITEMS.length+CFITEMS.length);
-      $('#stamp').textContent=d.count.toLocaleString()+' টাইটেল · '+extra+' BDIX · '+new Date(d.generatedAt).toLocaleDateString('bn-BD');
+      $('#stamp').textContent=d.count.toLocaleString()+' টাইটেল · '+extra+' BDIX'
+        +(SRVINDEX.length? ' · '+SRVINDEX.length+' সার্ভার':'')
+        +' · '+new Date(d.generatedAt).toLocaleDateString('bn-BD');
     }).catch(function(err){
       $('#home').innerHTML='<div class="empty">ক্যাটালগ লোড হয়নি: '+esc(err.message)+'</div>';
     });

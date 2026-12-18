@@ -74,6 +74,14 @@ try {
         Write-Log ("circle folders: " + ($cf.out -replace "`r?`n", ' | '))
         $cp = Invoke-Native 'python' @('circle_posters.py', '240')
         Write-Log ("circle posters: " + ($cp.out -replace "`r?`n", ' | '))
+        # the other BDIX movie servers, one TV tab each (per-server cache keeps it cheap)
+        $sv = Invoke-Native 'python' @('srv_scan.py', '--depth', '5', '--workers', '20', '--cap-per-cat', '800')
+        Write-Log ("servers: " + ($sv.out -replace "`r?`n", ' | '))
+        $ix = Invoke-Native 'python' @('srv_index.py')
+        Write-Log ("server index: " + ($ix.out -replace "`r?`n", ' | '))
+        # one playlist with live TV + every movie server, for OTT Navigator
+        $ot = Invoke-Native 'python' @('ott_playlist.py')
+        Write-Log ("ott playlist: " + ($ot.out -replace "`r?`n", ' | '))
     }
 
     $changes = Invoke-Native 'git' @('status', '--porcelain', 'docs')
