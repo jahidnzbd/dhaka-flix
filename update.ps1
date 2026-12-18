@@ -64,6 +64,11 @@ try {
         Write-Log ("circle catalogue: " + ($ci.out -replace "`r?`n", ' | '))
         $ct = Invoke-Native 'python' @('ctg_catalog.py', '12')
         Write-Log ("ctg catalogue: " + ($ct.out -replace "`r?`n", ' | '))
+        # one category row per Circle FTP folder (walks folder -> year -> movie)
+        $cf = Invoke-Native 'python' @('circle_folders.py', '150', '3')
+        Write-Log ("circle folders: " + ($cf.out -replace "`r?`n", ' | '))
+        $cp = Invoke-Native 'python' @('circle_posters.py', '240')
+        Write-Log ("circle posters: " + ($cp.out -replace "`r?`n", ' | '))
     }
 
     $changes = Invoke-Native 'git' @('status', '--porcelain', 'docs')
