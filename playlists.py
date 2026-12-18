@@ -62,7 +62,13 @@ def parse(text):
         if not line:
             continue
         if line.upper().startswith("#EXTINF"):
-            head, _, title = line.partition(",")
+            # the title starts after the LAST quoted attribute, not after the
+            # first comma - artwork URLs like "…w_300,q_85/…" contain commas
+            q = line.rfind('"')
+            cut = line.find(",", q + 1) if q >= 0 else line.find(",")
+            if cut < 0:
+                cut = line.find(",")
+            head, title = line[:cut], line[cut + 1:]
             attrs = dict(ATTR.findall(head))
             name = title.strip() or attrs.get("tvg-name", "").strip()
             logo = attrs.get("tvg-logo", "").strip()
@@ -83,13 +89,14 @@ def parse(text):
     return items
 
 
-def write_m3u(lists, path="docs/lists.m3u"):
+def write_m3u(lists, path="docs/lists.m3u", prefix=""):
     """One combined playlist: group-title = the source list, so Kodi shows tabs."""
     lines = ["#EXTM3U", "# Dhaka Flix - public playlists (Toffee, Willow, SonyLIV, AynaOTT ...)"]
     for L in lists:
         for it in L["items"]:
             title, group, _q, url, logo = it[0], it[1], it[2], it[3], it[4]
-            g = (L["name"] + (" / " + group if group else "")).replace('"', "'")
+            # one group per list: the remote should not have to scroll 80 groups
+            g = (prefix + L["name"]).replace('"', "'")
             lg = (' tvg-logo="%s"' % logo.replace('"', "'")) if logo else ""
             lines.append('#EXTINF:-1 group-title="%s"%s,%s' % (g, lg, title.replace(",", " ")))
             for prop in (it[6] if len(it) > 6 else []):
@@ -109,8 +116,12 @@ def write_kodi(live_path="docs/live.m3u", lists_path="docs/lists.m3u",
             continue
         with open(src, encoding="utf-8") as f:
             for line in f.read().splitlines():
-                if line.strip() and not line.startswith("#EXTM3U"):
-                    body.append(line)
+                if not line.strip() or line.startswith("#EXTM3U"):
+                    continue
+                if src == live_path:
+                    # 1 = the BDIX channels, so they stay on top of Kodi's group list
+                    line = re.sub(r'group-title="(?!1 )', 'group-title="1 ', line)
+                body.append(line)
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write("#EXTM3U\n")
         f.write("# Dhaka Flix - Kodi / IPTV Simple Client (live TV + public playlists)\n")
@@ -186,15 +197,19 @@ def main():
     print(f"wrote {OUT}: {len(lists)} lists, {total} channels, "
           f"{os.path.getsize(OUT) // 1024} KB")
     # Kodi / OTT Navigator cannot read lists.json, they want a playlist file
-    m3u = write_m3u(lists)
+    m3u = write_m3u(lists, prefix="2 ")
     print(f"wrote {m3u} ({os.path.getsize(m3u) // 1024} KB)")
     kodi = write_kodi()
     print(f"wrote {kodi} ({os.path.getsize(kodi) // 1024} KB)")
     # newest movies joined into the same Kodi playlist (group-title = category)
     movs = movie_entries()
     if movs:
-        merged = {"name": "Movies", "items": movs}
-        write_m3u([merged], "docs/_movies_tmp.m3u")
+        by_cat = {}
+        for it in movs:
+            cat = it[1].replace("Movie - ", "")
+            by_cat.setdefault(cat, []).append([it[0], "", "", it[3], it[4], 0, []])
+        merged = [{"name": "Movie - " + k, "items": v} for k, v in by_cat.items()]
+        write_m3u(merged, "docs/_movies_tmp.m3u", prefix="9 ")
         with open("docs/kodi.m3u", "a", encoding="utf-8") as f:
             for line in open("docs/_movies_tmp.m3u", encoding="utf-8").read().splitlines():
                 if line.strip() and not line.startswith("#EXTM3U"):

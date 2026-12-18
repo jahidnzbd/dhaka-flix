@@ -43,7 +43,9 @@
   .tab.focus,.tab:hover{outline:4px solid #fff;outline-offset:2px;color:#fff}
 
   /* ---------- rows ---------- */
-  .row{margin-bottom:30px}
+  .row{margin:0 0 34px}
+  .sechead{font-size:26px;font-weight:800;letter-spacing:.5px;margin:6px 0 18px;
+    padding-left:14px;border-left:6px solid var(--accent);color:#fff}
   .rowhead{display:flex;align-items:baseline;gap:12px;margin:0 0 12px}
   .rowhead h2{font-size:22px;margin:0;font-weight:600;letter-spacing:.2px}
   .rowhead em{font-style:normal;color:var(--dim);font-size:14px}
@@ -278,12 +280,21 @@
   function buildHome(){
     var home=$('#home'); home.innerHTML=''; rows=[];
     var defs=[];
-    if(LIVE.length) defs.push({name:'লাইভ টিভি', items:LIVE, sub:LIVE.length+' চ্যানেল', src:['live','bdix']});
-    // public playlists: one row per source, refreshed hourly by playlists.py
-    LST.forEach(function(L){
+    // ---- live block: BDIX first, then Toffee, then the sports lists ----
+    if(LIVE.length) defs.push({name:'লাইভ টিভি · BDIX', items:LIVE, sub:LIVE.length+' চ্যানেল', src:['live','bdix']});
+    var ORDER=['Toffee Live','Toffee (auto)','Live Sports Data','Willow Cricket','Prime Video Sports',
+               'Crichd Live Event','SonyLIV','SonyLIV Events','Tapmad','BDxTV','AynaOTT','Jago BD'];
+    LST.slice().sort(function(a,b){
+      var ia=ORDER.indexOf(a.name), ib=ORDER.indexOf(b.name);
+      if(ia<0) ia=99; if(ib<0) ib=99;
+      return ia-ib;
+    }).forEach(function(L){
       if(!L.items.length) return;
       defs.push({name:L.name, items:L.items, sub:L.items.length+' চ্যানেল', src:['live','bdix']});
     });
+
+    // ---- movie block ----
+    defs.push({section:'মুভি'});
     if(CIRCLEITEMS.length) defs.push({name:'Circle FTP · নতুন', items:CIRCLEITEMS, sub:CIRCLEITEMS.length+' টাইটেল', src:['circle','bdix']});
     if(CTGITEMS.length) defs.push({name:'CTG Movies', items:CTGITEMS, sub:CTGITEMS.length+' টাইটেল', src:['ctg','bdix']});
     if(CFFOLDERS.length){
@@ -307,6 +318,10 @@
     if(SITES.length) defs.push({name:'আরও সাইট (BDIX)', items:SITES, sub:'সরাসরি খুলবে', src:['bdix']});
 
     defs.forEach(function(d,ri){
+      if(d.section){
+        var sh=document.createElement('div'); sh.className='sechead'; sh.textContent=d.section;
+        home.appendChild(sh); return;
+      }
       if(!d.items.length) return;
       if(TAB!=='home' && (d.src||[]).indexOf(TAB)<0) return;
       var sec=document.createElement('section'); sec.className='row';
