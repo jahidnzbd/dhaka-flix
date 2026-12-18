@@ -453,7 +453,9 @@
 
   /* ---------------- detail ---------------- */
   // a folder card browses its own titles, everything else opens the detail panel
-  function openItem(m){ if(!m) return; if(m.__folder){ openGrid(m.__folder, m.t); } else { openDetail(m); } }
+  // one press = play. There is no "চালান / ফিরে যান" middle screen any more:
+  // a folder card opens its grid, everything else starts straight away.
+  function openItem(m){ if(!m) return; if(m.__folder){ openGrid(m.__folder, m.t); return; } play(m); }
 
   function openDetail(m){
     detailOpen=true; detailItem=m; tabFocus=false;
@@ -587,8 +589,10 @@
     if(k==='up'    || c===38 || c===19) return 'up';
     if(k==='right' || c===39 || c===22) return 'right';
     if(k==='down'  || c===40 || c===20) return 'down';
+    // 109 = KEY_SELECT - the Mi TV remote sends this for OK, not 23
     if(k==='enter' || k==='select' || k==='accept' || k==='ok' || k==='numpadenter'
-       || c===13 || c===23 || c===66 || c===32) return 'ok';
+       || k==='button_select'
+       || c===13 || c===23 || c===66 || c===109 || c===96 || c===353 || c===32) return 'ok';
     if(k==='escape' || k==='esc' || k==='goback' || k==='back' || k==='backspace'
        || k==='xf86back' || c===27 || c===8 || c===4 || c===461 || c===10009 || c===447)
       return 'back';
