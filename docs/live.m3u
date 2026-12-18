@@ -32,8 +32,6 @@ http://10.20.30.40:8088/501/index.m3u8
 http://10.20.30.40:8088/503/index.m3u8
 #EXTINF:-1 tvg-id="801" group-title="English" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/801-discovery.png",Discovery
 http://10.20.30.40:8088/801/index.m3u8
-#EXTINF:-1 tvg-id="802" group-title="English" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/802-national-geographic.png",National Geographic
-http://10.20.30.40:8088/802/index.m3u8
 #EXTINF:-1 tvg-id="401" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/401-star-plus.png",Star Plus
 http://10.20.30.40:8088/401/index.m3u8
 #EXTINF:-1 tvg-id="402" group-title="Hindi" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/402-star-gold.png",Star Gold
