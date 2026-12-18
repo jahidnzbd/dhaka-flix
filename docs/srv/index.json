@@ -1,10 +1,10 @@
 {
- "generatedAt": "2026-12-18T20:36:17",
+ "generatedAt": "2026-12-18T21:07:58",
  "servers": [
   {
    "id": "flx7",
    "name": "DhakaFlix 7",
-   "count": 1277,
+   "count": 2368,
    "categories": [
     "English Movies",
     "Foreign Language Movies",
@@ -117,17 +117,17 @@
   {
    "id": "ctgm",
    "name": "CTG Media",
-   "count": 4841,
+   "count": 5484,
    "categories": [
     "disk6",
     "disk2",
     "disk7",
-    "disk3",
     "disk5",
-    "disk8",
     "disk1",
     "disk4",
-    "disk11"
+    "disk8",
+    "disk11",
+    "disk10"
    ]
   },
   {
