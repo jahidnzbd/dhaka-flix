@@ -7,7 +7,9 @@ current channel set into docs/lists.json. Run hourly (update.ps1).
 """
 import json
 import os
+import concurrent.futures
 import re
+import socket
 import sys
 import time
 import urllib.request
@@ -129,6 +131,82 @@ def write_kodi(live_path="docs/live.m3u", lists_path="docs/lists.m3u",
     return out
 
 
+HEALTH_WORKERS = 32
+HEALTH_TIMEOUT = 6
+
+
+def _alive(url):
+    """True when the server answers with playable bytes (HLS needs an #EXTM3U body)."""
+    import urllib.error
+
+    def open_url(method, rng):
+        req = urllib.request.Request(url, headers={
+            "User-Agent": UA,
+            "Accept": "*/*",
+            "Range": rng,
+        }, method=method)
+        return urllib.request.urlopen(req, timeout=HEALTH_TIMEOUT)
+
+    try:
+        r = open_url("GET", "bytes=0-4095")
+    except urllib.error.HTTPError as e:
+        # 403/404/410 = gone. 405 = HEAD-only server, fall through to the retry below.
+        if e.code in (403, 404, 410, 451):
+            return False
+        try:
+            r = open_url("GET", "bytes=0-1023")
+        except Exception:
+            return False
+    except Exception:
+        return False
+
+    try:
+        if getattr(r, "status", 200) not in (200, 206):
+            return False
+        body = r.read(4096)
+        ctype = (r.headers.get("Content-Type") or "").lower()
+        if not body:
+            return False
+        low = body[:64].lstrip().lower()
+        if low.startswith(b"#extm3u"):
+            return True
+        if b"<html" in body[:512].lower() or low.startswith(b"<!doctype"):
+            return False          # an error page, not media
+        if "mpegurl" in ctype or "video" in ctype or "octet-stream" in ctype:
+            return True
+        return len(body) > 0
+    except Exception:
+        return False
+    finally:
+        try:
+            r.close()
+        except Exception:
+            pass
+
+
+def drop_dead(lists, label=""):
+    """Filter every list in place; returns (kept, dropped) counts."""
+    jobs = [(li, ii, it[3]) for li, L in enumerate(lists) for ii, it in enumerate(L["items"])]
+    if not jobs:
+        return lists, 0, 0
+    with concurrent.futures.ThreadPoolExecutor(max_workers=HEALTH_WORKERS) as ex:
+        ok = list(ex.map(lambda j: _alive(j[2]), jobs))
+    kept = 0
+    for L in lists:
+        L["_new"] = []
+    for (li, ii, url), good in zip(jobs, ok):
+        if good:
+            lists[li]["_new"].append(lists[li]["items"][ii])
+            kept += 1
+    for L in lists:
+        L["items"] = L["_new"]
+        L.pop("_new", None)
+    lists = [L for L in lists if L["items"]]
+    dropped = len(jobs) - kept
+    print(f"  health{(' ' + label) if label else ''}: {kept} live / {dropped} dropped")
+    return lists, kept, dropped
+
+
 MOV_CAP = 60          # newest titles per category kept in the Kodi playlist
 SITE = "https://jahidnzbd.github.io/dhaka-flix/"
 
@@ -189,6 +267,10 @@ def main():
     if not lists:
         print("no list fetched - previous lists.json kept")
         return 1
+
+    # only keep channels that actually answer right now
+    lists, kept, dropped = drop_dead(lists)
+    total = sum(len(L["items"]) for L in lists)
 
     data = {"generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "count": total, "lists": lists}
