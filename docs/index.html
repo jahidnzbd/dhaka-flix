@@ -253,10 +253,7 @@
       + '<div class="txt"><div class="t">'+esc(m.t)+'</div>'
       + '<div class="m">'+esc(m.y||'—')+(m.n>1?' · '+m.n+' ভার্সন':'')+'</div></div>';
     b.__item=m;
-    b.addEventListener('click',function(){
-      if(m.__folder){ openGrid(m.__folder, m.t); return; }
-      openDetail(m);
-    });
+    b.addEventListener('click',function(){ openItem(m); });
     return b;
   }
 
@@ -369,6 +366,9 @@
   }
 
   /* ---------------- detail ---------------- */
+  // a folder card browses its own titles, everything else opens the detail panel
+  function openItem(m){ if(!m) return; if(m.__folder){ openGrid(m.__folder, m.t); } else { openDetail(m); } }
+
   function openDetail(m){
     detailOpen=true; detailItem=m;
     var p=PAL[hash(m.t)%PAL.length];
@@ -560,7 +560,7 @@
         e.preventDefault();
         if(focusCol-scol<0){ qEl.focus(); } else { focusCol=Math.max(0,focusCol-scol); paintFocus(); }
       }
-      else if(a==='ok'){ e.preventDefault(); var sit=scards[focusCol]&&scards[focusCol].__item; if(sit) openDetail(sit); }
+      else if(a==='ok'){ e.preventDefault(); var sit=scards[focusCol]&&scards[focusCol].__item; openItem(sit); }
       return;
     }
     if(mode==='home'){
@@ -575,7 +575,7 @@
         // always act on the card the viewer can actually see highlighted
         var c=r.track.querySelector('.card.focus')||r.cards[focusCol]; if(!c) return;
         if(c.__more) openGrid(c.__more.list||[],c.__more.name);
-        else if(c.__item) openDetail(c.__item);
+        else if(c.__item) openItem(c.__item);
       }
       return;
     }
@@ -588,7 +588,7 @@
       else if(a==='down'){ focusCol=Math.min(cards.length-1,focusCol+gcols); e.preventDefault(); paintFocus(); }
       else if(a==='up'){ focusCol=Math.max(0,focusCol-gcols); e.preventDefault(); paintFocus(); }
       else if(a==='ok'){ e.preventDefault();
-        var g=$('#gridList .card.focus')||cards[focusCol]; var it=g&&g.__item; if(it) openDetail(it); }
+        var g=$('#gridList .card.focus')||cards[focusCol]; var it=g&&g.__item; openItem(it); }
     }
   }, true);
 
