@@ -93,6 +93,24 @@ def write_m3u(lists, path="docs/lists.m3u"):
     return path
 
 
+def write_kodi(live_path="docs/live.m3u", lists_path="docs/lists.m3u",
+               out="docs/kodi.m3u"):
+    """IPTV Simple Client takes one M3U: BDIX live TV + the public playlists."""
+    body = []
+    for src in (live_path, lists_path):
+        if not os.path.exists(src):
+            continue
+        with open(src, encoding="utf-8") as f:
+            for line in f.read().splitlines():
+                if line.strip() and not line.startswith("#EXTM3U"):
+                    body.append(line)
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        f.write("#EXTM3U\n")
+        f.write("# Dhaka Flix - Kodi / IPTV Simple Client (live TV + public playlists)\n")
+        f.write("\n".join(body) + "\n")
+    return out
+
+
 def main():
     lists, total = [], 0
     for title, url in SOURCES:
@@ -122,6 +140,8 @@ def main():
     # Kodi / OTT Navigator cannot read lists.json, they want a playlist file
     m3u = write_m3u(lists)
     print(f"wrote {m3u} ({os.path.getsize(m3u) // 1024} KB)")
+    kodi = write_kodi()
+    print(f"wrote {kodi} ({os.path.getsize(kodi) // 1024} KB)")
     return 0
 
 
