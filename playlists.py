@@ -213,6 +213,7 @@ SITE = "https://jahidnzbd.github.io/dhaka-flix/"
 
 def movie_entries(cap=MOV_CAP):
     """[title, group, '', url, logo, 0, []] rows from movies.json, newest first."""
+    del entries[:]                 # fresh every call - the list is module level
     path = os.path.join("docs", "movies.json")
     if not os.path.exists(path):
         return []
@@ -289,6 +290,14 @@ def main():
     # Kodi / OTT Navigator cannot read lists.json, they want a playlist file
     m3u = write_m3u(lists, prefix="2 ")
     print(f"wrote {m3u} ({os.path.getsize(m3u) // 1024} KB)")
+    # a small playlist that holds nothing but the newest uploads, so "what is new"
+    # is one tap away on any player (OTT Navigator / Kodi / VLC)
+    newest = movie_entries()[:60]
+    if newest:
+        write_m3u([{"name": "New Movies",
+                    "items": [[e[0], "", "", e[3], e[4], 0, []] for e in newest]}],
+                  "docs/new.m3u")
+        print("wrote docs/new.m3u (" + str(len(newest)) + " newest movies)")
     kodi = write_kodi()
     print(f"wrote {kodi} ({os.path.getsize(kodi) // 1024} KB)")
     # newest movies joined into the same Kodi playlist (group-title = category)
