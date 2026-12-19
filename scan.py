@@ -36,13 +36,24 @@ POSTER_HINTS = ("a_al_", "poster", "folder", "cover", "thumb", "fanart", "backdr
                 "landscape", "movie", "front")
 
 
+# Artwork names the BDIX servers actually use next to a video:
+#   000.jpg / 1.jpg / 01.png   DhakaFlix, YIFY-style folders
+#   a_AL_.jpg / a_vl_.jpg / a_v1_.jpg / a._v1_.jpg / a11.jpg / a07_.jpg   poster variants
+POSTER_RE = re.compile(
+    r"^(?:0*\d{1,3}"
+    r"|a[._]?(?:al|vl|v\d+|\d{1,3})_?"
+    r"|www"
+    r"|poster\d*|cover\d*|folder|thumb\d*|image\d*|img\d*|pic\d*|art|artwork)$"
+)
+
+
 def is_poster_name(name: str) -> bool:
     low = name.lower()
     stem = os.path.splitext(low)[0]
     if any(h in stem for h in POSTER_HINTS):
         return True
     # a lone image next to the video is almost always its artwork
-    return stem in ("1", "image", "img", "pic", "art", "artwork")
+    return bool(POSTER_RE.match(stem)) or stem in ("image", "img", "pic", "art", "artwork")
 
 ROW_RE = re.compile(
     r'<tr><td class="fb-i">.*?<a href="([^"]+)">([^<]*)</a></td>'
@@ -450,6 +461,8 @@ def pick_poster(images: list[dict]) -> str:
             score += 50
         if "poster" in low:
             score += 40
+        if "a_vl_" in low or re.match(r"a[._]?v?\d+_?", low):
+            score += 15
         if "folder" in low or "cover" in low:
             score += 30
         if "thumb" in low:

@@ -79,6 +79,9 @@ try {
         Write-Log ("servers: " + ($sv.out -replace "`r?`n", ' | '))
         $ix = Invoke-Native 'python' @('srv_index.py')
         Write-Log ("server index: " + ($ix.out -replace "`r?`n", ' | '))
+        # poster URLs (IMDb) for titles that have no artwork of their own - cached
+        $plo = Invoke-Native 'python' @('poster_lookup.py')
+        Write-Log ("poster lookup: " + ($plo.out -replace "`r?`n", ' | '))
         # one playlist with live TV + every movie server, for OTT Navigator
         $ot = Invoke-Native 'python' @('ott_playlist.py')
         Write-Log ("ott playlist: " + ($ot.out -replace "`r?`n", ' | '))
