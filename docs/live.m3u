@@ -58,6 +58,8 @@ http://10.20.30.40:8088/106/index.m3u8
 http://10.20.30.40:8088/110/index.m3u8
 #EXTINF:-1 tvg-id="115" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/115-star-sports-2.png",Star Sports 2
 http://10.20.30.40:8088/115/index.m3u8
+#EXTINF:-1 tvg-id="120" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/120-sony-ten-2.png",Sony Ten 2
+http://10.20.30.40:8088/120/index.m3u8
 #EXTINF:-1 tvg-id="121" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/121-sony-ten-3.png",Sony Ten 3
 http://10.20.30.40:8088/121/index.m3u8
 #EXTINF:-1 tvg-id="123" group-title="Sports" tvg-logo="https://jahidnzbd.github.io/dhaka-flix/logos/123-star-sports-select-1.png",Star Sports Select 1
