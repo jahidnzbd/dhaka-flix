@@ -89,6 +89,15 @@ def ctg_entries():
     return out
 
 
+def group_counts(lines):
+    out = {}
+    for x in lines:
+        if x.startswith("#EXTINF") and 'group-title="' in x:
+            g = x.split('group-title="', 1)[1].split('"', 1)[0]
+            out[g] = out.get(g, 0) + 1
+    return out
+
+
 def main():
     for s in (__import__("sys").stdout, __import__("sys").stderr):
         try:
@@ -122,6 +131,17 @@ def main():
         added += n
         per.append((name, n))
 
+    # a group that had real content and is suddenly gone is a broken upstream crawl
+    old_counts = {}
+    if os.path.exists(OUT):
+        try:
+            old_counts = group_counts(open(OUT, encoding="utf-8").read().splitlines())
+        except Exception:  # noqa: BLE001
+            old_counts = {}
+    new_counts = group_counts(lines)
+    dropped = sorted(g for g, n in old_counts.items()
+                     if n >= 20 and new_counts.get(g, 0) < n * 0.2)
+
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -130,7 +150,8 @@ def main():
         "base_from": src, "base_entries": base_n,
         "circle_entries": len(circ), "ctg_entries": len(ctg),
         "server_entries": added, "total": base_n + len(circ) + len(ctg) + added,
-        "servers": per, "kb": round(os.path.getsize(OUT) / 1024),
+        "servers": per, "dropped_groups": dropped,
+        "kb": round(os.path.getsize(OUT) / 1024),
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%S"),
     }, ensure_ascii=False))
 

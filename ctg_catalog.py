@@ -38,6 +38,19 @@ FILE_RE = re.compile(r'https://(?:movie|ftp)\.ctgfun\.com/[^"\'\s\\<>]+?\.mp4', 
 TITLE_RE = re.compile(r"(?is)<h1[^>]*>(.{0,140}?)</h1>")
 
 
+def keep_previous(path, new_count, min_ratio=0.5):
+    """Refuse to overwrite a good catalogue with an empty or badly incomplete run."""
+    try:
+        prev = json.load(open(path, encoding="utf-8")).get("count") or 0
+    except Exception:  # noqa: BLE001
+        prev = 0
+    if new_count == 0 or (prev and new_count < prev * min_ratio):
+        print("kept previous %s (%d titles; this run got %d) - crawl incomplete"
+              % (os.path.basename(path), prev, new_count), flush=True)
+        return True
+    return False
+
+
 def get(url, timeout=30):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -145,7 +158,10 @@ def main():
         "count": len(rows),
         "items": rows,
     }
-    with open(os.path.join(OUT, "ctg.json"), "w", encoding="utf-8") as f:
+    dest = os.path.join(OUT, "ctg.json")
+    if keep_previous(dest, len(rows)):
+        return 1
+    with open(dest, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
     print("wrote ctg.json (%d titles, %d posters)" % (len(rows), sum(1 for r in rows if r[5])))

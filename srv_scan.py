@@ -256,7 +256,17 @@ def main():
         if payload["count"] == 0:
             print("   empty, skipped", flush=True)
             continue
-        with open(os.path.join(OUT, f"{srv['id']}.json"), "w", encoding="utf-8") as f:
+        dest = os.path.join(OUT, f"{srv['id']}.json")
+        # a half-reachable server must not replace a good catalogue with a stub
+        try:
+            prev = json.load(open(dest, encoding="utf-8")).get("count") or 0
+        except Exception:  # noqa: BLE001
+            prev = 0
+        if prev >= 20 and payload["count"] < prev * 0.5:
+            print(f"   kept previous {srv['id']}.json ({prev} titles; this run got "
+                  f"{payload['count']}) - crawl incomplete", flush=True)
+            continue
+        with open(dest, "w", encoding="utf-8") as f:
             json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
         write_m3u(payload, os.path.join(OUT, f"{srv['id']}.m3u"))
         index.append({"id": srv["id"], "name": srv["name"], "count": payload["count"],

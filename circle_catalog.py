@@ -114,6 +114,23 @@ def poster(post):
         return ""
 
 
+def keep_previous(path, new_count, min_ratio=0.5):
+    """Refuse to overwrite a good catalogue with an empty or badly incomplete run.
+
+    The BDIX hosts are unreachable for minutes at a time; a failed crawl used to
+    write a 0-title file that then wiped every Circle row out of ott.m3u.
+    """
+    try:
+        prev = json.load(open(path, encoding="utf-8")).get("count") or 0
+    except Exception:  # noqa: BLE001
+        prev = 0
+    if new_count == 0 or (prev and new_count < prev * min_ratio):
+        print("kept previous %s (%d titles; this run got %d) - crawl incomplete"
+              % (os.path.basename(path), prev, new_count), flush=True)
+        return True
+    return False
+
+
 def clean(title, name, year):
     t = name or title
     t = re.sub(r"\.(mkv|mp4|avi|webm|mov|m4v)$", "", t or "", flags=re.I)
@@ -159,7 +176,10 @@ def main():
         "count": len(rows),
         "items": rows,
     }
-    with open(os.path.join(OUT, "circle-items.json"), "w", encoding="utf-8") as f:
+    dest = os.path.join(OUT, "circle-items.json")
+    if keep_previous(dest, len(rows)):
+        return 1
+    with open(dest, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
     print("wrote circle-items.json (%d titles, %d posters)" % (len(rows), sum(1 for r in rows if r[5])))

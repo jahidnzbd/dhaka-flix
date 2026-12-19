@@ -251,6 +251,23 @@ def folder_items(folder, cap, years, posters):
     return items
 
 
+def keep_previous(path, new_count, min_ratio=0.5):
+    """Refuse to overwrite a good catalogue with an empty or badly incomplete run.
+
+    The Circle FTP hosts time out for minutes at a time; a failed crawl used to
+    write a 0-folder file that then removed every Circle FTP row from ott.m3u.
+    """
+    try:
+        prev = json.load(open(path, encoding="utf-8")).get("count") or 0
+    except Exception:  # noqa: BLE001
+        prev = 0
+    if new_count == 0 or (prev and new_count < prev * min_ratio):
+        print("kept previous %s (%d titles; this run got %d) - crawl incomplete"
+              % (os.path.basename(path), prev, new_count), flush=True)
+        return True
+    return False
+
+
 def safe_listing(url):
     try:
         return listing(url)
@@ -290,7 +307,10 @@ def main():
         "count": total,
         "folders": out,
     }
-    with open(os.path.join(OUT, "circle-folders.json"), "w", encoding="utf-8") as f:
+    dest = os.path.join(OUT, "circle-folders.json")
+    if keep_previous(dest, total):
+        return 1
+    with open(dest, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
     print("wrote circle-folders.json (%d folders, %d titles)" % (len(out), total))
