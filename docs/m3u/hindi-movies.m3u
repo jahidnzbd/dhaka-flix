@@ -1,6 +1,12 @@
 #EXTM3U
+#EXTINF:-1 group-title="Hindi Movies" tvg-name="King (2026 1080p)",King (2026 1080p)
+http://103.225.94.27/Infobase/hdd-5/hindi.5/Dec26/King%20(2026)%20Hindi%201080p%20HDTS%20x264%20ESub%20%5bDDN%5d.mp4
 #EXTINF:-1 group-title="Hindi Movies" tvg-name="Ramayana (2026 1080p)",Ramayana (2026 1080p)
 http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Ramayana%20%282026%29%201080p/Ramayana%20%282026%29%20Hindi%201080p%20DS4K%20JHS%20WEBRip%20x265%20HEVC%2010bit%20DD5.1%20ESub%20-%20HDHub4u.mkv
+#EXTINF:-1 group-title="Hindi Movies" tvg-name="Chor Nikal Ke Bhaga 2 (2026 720p)",Chor Nikal Ke Bhaga 2 (2026 720p)
+http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Chor%20Nikal%20Ke%20Bhaga%202%20%282026%29%20720p/Chor%20Nikal%20Ke%20Bhaga%202%20%282026%29%20Hindi%20720p%20DS4K%20NF%20WEBRip%20x264%20AAC%205.1%20ESub%20-%20HDHub4u.mkv
+#EXTINF:-1 group-title="Hindi Movies" tvg-name="Udta Teer (2026 720p)",Udta Teer (2026 720p)
+http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Udta%20Teer%20%282026%29%20720p/Udta%20Teer%20%282026%29%20Hindi%20720p%20DS4K%20NF%20WEBRip%20x264%20AAC%205.1%20ESub%20-%20HDHub4u.mkv
 #EXTINF:-1 group-title="Hindi Movies" tvg-name="Bandaa Singh Chaudhary (2024 720p)",Bandaa Singh Chaudhary (2024 720p)
 http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282024%29/Bandaa%20Singh%20Chaudhary%20%282024%29%20720p/Bandaa%20Singh%20Chaudhary%20%282024%29%20Hindi%20720p%20DS4K%20Zee5%20WEBRip%20x264%20AAC%205.1%20ESub%20-%20HDHub4u.mkv
 #EXTINF:-1 group-title="Hindi Movies" tvg-name="Mr & Mrs Grey (2026 720p)",Mr & Mrs Grey (2026 720p)
@@ -67,8 +73,6 @@ http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Tum%20Mere%20Ho%20%2
 http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Gajab%20Raat%20%282026%29%201080p/Gajab%20Raat%20%282026%29%20Hindi%201080p%20NF%20WEBRip%20x265%20HEVC%2010bit%20DD5.1%20ESub%20-%20HDHub4u.mkv
 #EXTINF:-1 group-title="Hindi Movies" tvg-name="Pehla Pyaar Doosri Baar (2026 720p)",Pehla Pyaar Doosri Baar (2026 720p)
 http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Pehla%20Pyaar%20Doosri%20Baar%20%282026%29%20720p%20HDTC/Pehla%20Pyaar%20Doosri%20Baar%20%282026%29%20Hindi%20720p%20HDTC%20x264%20AAC%20-%20HDHub4u.mkv
-#EXTINF:-1 group-title="Hindi Movies" tvg-name="Udta Teer (2026 1080p)",Udta Teer (2026 1080p)
-http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Udta%20Teer%20%282026%29%201080p%20HDTC/Udta%20Teer%20%282026%29%20Hindi%201080p%20HDTC%20x265%20HEVC%2010bit%20AAC%20-%20HDHub4u.mkv
 #EXTINF:-1 group-title="Hindi Movies" tvg-name="Sumo Didi (2023 720p)",Sumo Didi (2023 720p)
 http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282023%29/Sumo%20Didi%20%282023%29%20720p/Sumo%20Didi%20%282023%29%20Hindi%20720p%20Zee5%20DS4K%20WEBRip%20x264%20AAC%205.1%20ESub%20-%20HDHub4u.mkv
 #EXTINF:-1 group-title="Hindi Movies" tvg-name="Aryabhatt Ka Zero (2026 720p)",Aryabhatt Ka Zero (2026 720p)

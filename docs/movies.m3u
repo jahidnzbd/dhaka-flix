@@ -1,6 +1,26 @@
 #EXTM3U
+#EXTINF:-1 group-title="Hindi Movies" tvg-name="King (2026 1080p)",King (2026 1080p)
+http://103.225.94.27/Infobase/hdd-5/hindi.5/Dec26/King%20(2026)%20Hindi%201080p%20HDTS%20x264%20ESub%20%5bDDN%5d.mp4
+#EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Colombiana (2011 1080p)",Colombiana (2011 1080p)
+http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282011%29%201080p/Colombiana%20%282011%29%201080p%20%5BDual%20Audio%5D/Colombiana%20%282011%29%20UNRATED%201080p%20BluRay%20x265%20HEVC%20ESub%20%5BDual%20Audio%5D%5BHindi%202.0%2BEnglish%205.1%5D%20-OlaM.mkv
 #EXTINF:-1 group-title="Hindi Movies" tvg-name="Ramayana (2026 1080p)",Ramayana (2026 1080p)
 http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Ramayana%20%282026%29%201080p/Ramayana%20%282026%29%20Hindi%201080p%20DS4K%20JHS%20WEBRip%20x265%20HEVC%2010bit%20DD5.1%20ESub%20-%20HDHub4u.mkv
+#EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Mutiny (2026 1080p)",Mutiny (2026 1080p)
+http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282026%29%201080p/Mutiny%20%282026%29%201080p%20%5BDual%20Audio%5D/Mutiny%20%282026%29%201080p%20BluRay%20x265%20HEVC%20ESub%20%5BDual%20Audio%5D%5BHindi%202.0%2BEnglish%205.1%5D%20-HDHub.mkv
+#EXTINF:-1 group-title="Animation Movies (1080p)" tvg-name="Ray Gunn (2026 1080p)",Ray Gunn (2026 1080p)
+http://172.16.50.14/DHAKA-FLIX-14/Animation%20Movies%20%281080p%29/Ray%20Gunn%20%282026%29%201080p%20NF%20%5BDual%20Audio%5D/Ray%20Gunn%20%282026%29%201080p%20NF-WEB%20x265%20HEVC%20ESub%20%5BDual%20Audio%5D%5BHindi%205.1%2BEnglish%205.1%5D%20-HDHub.mkv
+#EXTINF:-1 group-title="SOUTH INDIAN MOVIES" tvg-name="ENE Repeat (2026 720p)",ENE Repeat (2026 720p)
+http://172.16.50.14/DHAKA-FLIX-14/SOUTH%20INDIAN%20MOVIES/Hindi%20Dubbed/%282026%29/ENE%20Repeat%20%282026%29%20720p%20%5BDual%20Audio%5D/ENE%20Repeat%20%282026%29%20UNCUT%20720p%20WEBRip%20x264%20ESub%20%5BDual%20Audio%5D%5BHindi%205.1%2BTelugu%205.1%5D%20-HDHub.mkv
+#EXTINF:-1 group-title="Hindi Movies" tvg-name="Chor Nikal Ke Bhaga 2 (2026 720p)",Chor Nikal Ke Bhaga 2 (2026 720p)
+http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Chor%20Nikal%20Ke%20Bhaga%202%20%282026%29%20720p/Chor%20Nikal%20Ke%20Bhaga%202%20%282026%29%20Hindi%20720p%20DS4K%20NF%20WEBRip%20x264%20AAC%205.1%20ESub%20-%20HDHub4u.mkv
+#EXTINF:-1 group-title="SOUTH INDIAN MOVIES" tvg-name="Melcow Pondicherry (2026 720p)",Melcow Pondicherry (2026 720p)
+http://172.16.50.14/DHAKA-FLIX-14/SOUTH%20INDIAN%20MOVIES/Hindi%20Dubbed/%282026%29/Melcow%20Pondicherry%20%282026%29%20720p%20%5BDual%20Audio%5D/Melcow%20Pondicherry%20%282026%29%20UNCUT%20720p%20DS4K%20WEBRip%20x264%20ESub%20%5BDual%20Audio%5D%5BHindi%205.1%2BMalayalam%205.1%5D%20-HDHub.mkv
+#EXTINF:-1 group-title="SOUTH INDIAN MOVIES" tvg-name="O M - Operation Mole (2026 1080p)",O M - Operation Mole (2026 1080p)
+http://172.16.50.14/DHAKA-FLIX-14/SOUTH%20INDIAN%20MOVIES/Hindi%20Dubbed/%282026%29/O.M-Operation%20Mole%20%282026%29%201080p%20%5BDual%20Audio%5D/Operation%20Mole%20%282026%29%20UNCUT%201080p%20WEBRip%20x265%20HEVC%20ESub%20%5BDual%20Audio%5D%5BHindi%205.1%2BTamil%205.1%5D%20-HDHub.mkv
+#EXTINF:-1 group-title="Hindi Movies" tvg-name="Udta Teer (2026 720p)",Udta Teer (2026 720p)
+http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Udta%20Teer%20%282026%29%20720p/Udta%20Teer%20%282026%29%20Hindi%20720p%20DS4K%20NF%20WEBRip%20x264%20AAC%205.1%20ESub%20-%20HDHub4u.mkv
+#EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Avengers - Doomsday (2026 1080p)",Avengers - Doomsday (2026 1080p)
+http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/Marvel%20Cinematic%20Universe-MCU%20Collection%201080p%20%5BDual%20Audio%5D/40%20-%20Avengers-Doomsday%20%282026%29%201080p%20HDTC%20V2%20%5BDual%20Audio%5D/Avengers%20Doomsday%20%282026%29%201080p%20HDTC%20V2%20x265%20HEVC%20%5BDual%20Audio%5D%5BHindi%20%28Clean%29%2BEnglish%20CAM%5D%20-HDHub.mkv
 #EXTINF:-1 group-title="Hindi Movies" tvg-name="Bandaa Singh Chaudhary (2024 720p)",Bandaa Singh Chaudhary (2024 720p)
 http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282024%29/Bandaa%20Singh%20Chaudhary%20%282024%29%20720p/Bandaa%20Singh%20Chaudhary%20%282024%29%20Hindi%20720p%20DS4K%20Zee5%20WEBRip%20x264%20AAC%205.1%20ESub%20-%20HDHub4u.mkv
 #EXTINF:-1 group-title="SOUTH INDIAN MOVIES" tvg-name="Paayum Oli Nee Yenakku (2023 720p)",Paayum Oli Nee Yenakku (2023 720p)
@@ -11,8 +31,6 @@ http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282025%29%2010
 http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Mr%20%26%20Mrs%20Grey%20%282026%29%20720p%20HDTC/Mr%20%26%20Mrs%20Grey%20%282026%29%20Hindi%20720p%20HDTC%20x264%20AAC%20-%20HDHub4u.mkv
 #EXTINF:-1 group-title="Hindi Movies" tvg-name="Pyaade (2026 720p)",Pyaade (2026 720p)
 http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Pyaade%20%282026%29%20720p%20HDTC/Pyaade%20%282026%29%20Hindi%20720p%20HDTC%20x264%20AAC%20-%20HDHub4u.mkv
-#EXTINF:-1 group-title="SOUTH INDIAN MOVIES" tvg-name="O M - Operation Mole (2026 1080p)",O M - Operation Mole (2026 1080p)
-http://172.16.50.14/DHAKA-FLIX-14/SOUTH%20INDIAN%20MOVIES/Hindi%20Dubbed/%282026%29/O.M-Operation%20Mole%20%282026%29%201080p%20HDRip%20%5BMulti%20Audio%5D/Operation%20Mole%20%282026%29%201080p%20HDRip%20x265%20HEVC%20ESub%20%5BMulti%20Audio%5D%5BHindi%20%28Clean%29%2BMulti%20CAM%5D%20-HDHub.mkv
 #EXTINF:-1 group-title="SOUTH INDIAN MOVIES" tvg-name="Bhogi (2026 720p)",Bhogi (2026 720p)
 http://172.16.50.14/DHAKA-FLIX-14/SOUTH%20INDIAN%20MOVIES/Hindi%20Dubbed/%282026%29/Bhogi%20%282026%29%20720p%20%5BDual%20Audio%5D/Bhogi%20%282026%29%20UNCUT%20720p%20WEBRip%20x264%20ESub%20%5BDual%20Audio%5D%5BHindi%205.1%2BTelugu%205.1%5D%20-HDHub.mkv
 #EXTINF:-1 group-title="SOUTH INDIAN MOVIES" tvg-name="Bouma (2026 720p)",Bouma (2026 720p)
@@ -215,8 +233,6 @@ http://172.16.50.14/DHAKA-FLIX-14/SOUTH%20INDIAN%20MOVIES/Hindi%20Dubbed/%282024
 http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Gajab%20Raat%20%282026%29%201080p/Gajab%20Raat%20%282026%29%20Hindi%201080p%20NF%20WEBRip%20x265%20HEVC%2010bit%20DD5.1%20ESub%20-%20HDHub4u.mkv
 #EXTINF:-1 group-title="Hindi Movies" tvg-name="Pehla Pyaar Doosri Baar (2026 720p)",Pehla Pyaar Doosri Baar (2026 720p)
 http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Pehla%20Pyaar%20Doosri%20Baar%20%282026%29%20720p%20HDTC/Pehla%20Pyaar%20Doosri%20Baar%20%282026%29%20Hindi%20720p%20HDTC%20x264%20AAC%20-%20HDHub4u.mkv
-#EXTINF:-1 group-title="Hindi Movies" tvg-name="Udta Teer (2026 1080p)",Udta Teer (2026 1080p)
-http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282026%29/Udta%20Teer%20%282026%29%201080p%20HDTC/Udta%20Teer%20%282026%29%20Hindi%201080p%20HDTC%20x265%20HEVC%2010bit%20AAC%20-%20HDHub4u.mkv
 #EXTINF:-1 group-title="SOUTH INDIAN MOVIES" tvg-name="Dorothy (2026 1080p)",Dorothy (2026 1080p)
 http://172.16.50.14/DHAKA-FLIX-14/SOUTH%20INDIAN%20MOVIES/Hindi%20Dubbed/%282026%29/Dorothy%20%282026%29%201080p%20%5BDual%20Audio%5D/Dorothy%20%282026%29%20UNCUT%201080p%20DS4K%20WEBRip%20x265%20HEVC%20ESub%20%5BDual%20Audio%5D%5BHindi%205.1%2BTamil%205.1%5D%20-HDHub.mkv
 #EXTINF:-1 group-title="Hindi Movies" tvg-name="Sumo Didi (2023 720p)",Sumo Didi (2023 720p)
@@ -359,8 +375,6 @@ http://172.16.50.14/DHAKA-FLIX-14/SOUTH%20INDIAN%20MOVIES/Hindi%20Dubbed/%282016
 http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282026%29%201080p/Pinocchio-Unstrung%20%282026%29%201080p%20AMZN%20%5BDual%20Audio%5D/Pinocchio%20Unstrung%20%282026%29%201080p%20AMZN-WEB%20x265%20HEVC%20ESub%20%5BDual%20Audio%5D%5BHindi%205.1%2BEnglish%205.1%5D%20-HDHub.mkv
 #EXTINF:-1 group-title="SOUTH INDIAN MOVIES" tvg-name="Ananthan Kaadu (2026 1080p)",Ananthan Kaadu (2026 1080p)
 http://172.16.50.14/DHAKA-FLIX-14/SOUTH%20INDIAN%20MOVIES/Hindi%20Dubbed/%282026%29/Ananthan%20Kaadu%20%282026%29%201080p%20%5BDual%20Audio%5D/Ananthan%20Kaadu%20%282026%29%20UNCUT%201080p%20DS4K%20WEBRip%20x265%20HEVC%20ESub%20%5BDual%20Audio%5D%5BHindi%202.0%2BMalayalam%205.1%5D%20-HDHub.mkv
-#EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Mutiny (2026 1080p)",Mutiny (2026 1080p)
-http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282026%29%201080p/Mutiny%20%282026%29%201080p%20AMZN/Mutiny%20%282026%29%201080p%20AMZN-WEB%20x265%20HEVC%2010bit%20AAC%205.1%20ESub-PSA.mkv
 #EXTINF:-1 group-title="Hindi Movies" tvg-name="Love in Vietnam (2025 720p)",Love in Vietnam (2025 720p)
 http://172.16.50.14/DHAKA-FLIX-14/Hindi%20Movies/%282025%29/Love%20in%20Vietnam%20%282025%29%20720p/Love%20in%20Vietnam%20%282025%29%20Hindi%20720p%20JIO%20WEBRip%20x264%20AAC%205.1%20ESub%20-%20HDHub4u.mkv
 #EXTINF:-1 group-title="Animation Movies (1080p)" tvg-name="PAW Patrol - The Dino (2026 1080p)",PAW Patrol - The Dino (2026 1080p)
@@ -8171,8 +8185,6 @@ http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282011%29%2010
 http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282011%29%201080p/Final%20Destination%205%20%282011%29%201080p%20%5BDual%20Audio%5D/Final%20Destination%205%20%282011%29%201080p%20BluRay%20x265%20HEVC%20MSubs%20%5BDual%20Audio%5D%5BHindi%205.1%2BEnglish%205.1%5D%20-OlaM.mkv
 #EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Priest (2011 1080p)",Priest (2011 1080p)
 http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282011%29%201080p/Priest%20%282011%29%201080p/Priest%20%282011%29%201080p%20BluRay%20x265%20HEVC%2010bit%20AAC%205.1%20MSubs-Tigole.mkv
-#EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Colombiana (2011 1080p)",Colombiana (2011 1080p)
-http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282011%29%201080p/Colombiana%20%282011%29%201080p/Colombiana%20%282011%29%20UNRATED%201080p%20BluRay%20x265%20HEVC%2010bit%205.1%20ESub-pav69.mkv
 #EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Drive Angry (2011 1080p)",Drive Angry (2011 1080p)
 http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282011%29%201080p/Drive%20Angry%20%282011%29%201080p/Drive.Angry.2011.1080p.BluRay.H264.AAC-RARBG.mp4
 #EXTINF:-1 group-title="English Movies (1080p)" tvg-name="A Lonely Place to Die (2011 1080p)",A Lonely Place to Die (2011 1080p)

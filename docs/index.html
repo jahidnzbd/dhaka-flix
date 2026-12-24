@@ -229,7 +229,7 @@
     };
   }
   var $=function(s){return document.querySelector(s)};
-  var DATA=null, ITEMS=[], byCat={}, latest=[];
+  var DATA=null, ITEMS=[], byCat={}, latest=[], PINNED=[];
   var LIVE=[], LST=[], LSTITEMS=[], CIRCLE=[], CIRCLEITEMS=[], CTGITEMS=[], CFFOLDERS=[], CFITEMS=[], SITES=[
     {t:'CTGMovies', q:'সাইট', c:'বাইরের সাইট', ext:'https://ctgmovies.com/',
      d:'মুভি · সিরিজ · লাইভ'},
@@ -311,6 +311,7 @@
 
     // ---- movie block ----
     defs.push({section:'মুভি'});
+    if(PINNED.length) defs.push({name:'পিন করা', items:PINNED, sub:'সবার উপরে', src:['flx']});
     if(CIRCLEITEMS.length) defs.push({name:'Circle FTP · নতুন', items:CIRCLEITEMS, sub:CIRCLEITEMS.length+' টাইটেল', src:['circle','bdix']});
     if(CTGITEMS.length) defs.push({name:'CTG Movies', items:CTGITEMS, sub:CTGITEMS.length+' টাইটেল', src:['ctg','bdix']});
     if(CFFOLDERS.length){
@@ -879,9 +880,9 @@
   /* ---------------- boot ---------------- */
   function boot(){
     function J(p){ return fetch(p,{cache:'no-store'}).then(function(r){return r.json();}).catch(function(){return null;}); }
-    Promise.all([J('live.json'),J('circle.json'),J('circle-items.json'),J('ctg.json'),J('circle-folders.json'),J('movies.json'),J('lists.json'),J('srv/index.json')])
+    Promise.all([J('live.json'),J('circle.json'),J('circle-items.json'),J('ctg.json'),J('circle-folders.json'),J('movies.json'),J('lists.json'),J('srv/index.json'),J('extras.json')])
     .then(function(res){
-      var L=res[0], C=res[1], CI=res[2], T=res[3], F=res[4], d=res[5], PL=res[6], SI=res[7];
+      var L=res[0], C=res[1], CI=res[2], T=res[3], F=res[4], d=res[5], PL=res[6], SI=res[7], EX=res[8];
 
       if(SI && SI.servers){
         SI.servers.forEach(function(s){
@@ -947,9 +948,13 @@
                 p:a[10]||'', th:a[11]||''};
       });
       ITEMS.sort(function(x,y){return (y.ts||0)-(x.ts||0);});
+      /* hand-added titles (docs/extras.json) - always the first movie row */
+      var pinUrls={};
+      if(EX && EX.movies){ EX.movies.forEach(function(r){ if(r && r.url) pinUrls[r.url]=1; }); }
+      PINNED=ITEMS.filter(function(m){ return pinUrls[m.u]; });
       byCat={}; ITEMS.forEach(function(m){ (byCat[m.c]=byCat[m.c]||[]).push(m); });
       CFFOLDERS.forEach(function(f){ byCat[f.name]=f.items; });
-      latest=ITEMS.slice(0,60);
+      latest=ITEMS.filter(function(m){ return !pinUrls[m.u]; }).slice(0,60);
       buildTabs();
       buildHome();
       if(document.activeElement===qEl) qEl.blur();

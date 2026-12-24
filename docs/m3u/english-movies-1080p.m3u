@@ -1,4 +1,10 @@
 #EXTM3U
+#EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Colombiana (2011 1080p)",Colombiana (2011 1080p)
+http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282011%29%201080p/Colombiana%20%282011%29%201080p%20%5BDual%20Audio%5D/Colombiana%20%282011%29%20UNRATED%201080p%20BluRay%20x265%20HEVC%20ESub%20%5BDual%20Audio%5D%5BHindi%202.0%2BEnglish%205.1%5D%20-OlaM.mkv
+#EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Mutiny (2026 1080p)",Mutiny (2026 1080p)
+http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282026%29%201080p/Mutiny%20%282026%29%201080p%20%5BDual%20Audio%5D/Mutiny%20%282026%29%201080p%20BluRay%20x265%20HEVC%20ESub%20%5BDual%20Audio%5D%5BHindi%202.0%2BEnglish%205.1%5D%20-HDHub.mkv
+#EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Avengers - Doomsday (2026 1080p)",Avengers - Doomsday (2026 1080p)
+http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/Marvel%20Cinematic%20Universe-MCU%20Collection%201080p%20%5BDual%20Audio%5D/40%20-%20Avengers-Doomsday%20%282026%29%201080p%20HDTC%20V2%20%5BDual%20Audio%5D/Avengers%20Doomsday%20%282026%29%201080p%20HDTC%20V2%20x265%20HEVC%20%5BDual%20Audio%5D%5BHindi%20%28Clean%29%2BEnglish%20CAM%5D%20-HDHub.mkv
 #EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Eddington (2025 1080p)",Eddington (2025 1080p)
 http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282025%29%201080p/Eddington%20%282025%29%201080p%20%5BDual%20Audio%5D/Eddington%20%282025%29%201080p%20BluRay%20x265%20HEVC%20ESub%20%5BDual%20Audio%5D%5BHindi%205.1%2BEnglish%205.1%5D%20-HDHub.mkv
 #EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Fall 2 - Deadpoint (2026 1080p)",Fall 2 - Deadpoint (2026 1080p)
@@ -57,8 +63,6 @@ http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282025%29%2010
 http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282026%29%201080p/The%20End%20of%20Oak%20Street%20%282026%29%201080p%20AMZN/The%20End%20of%20Oak%20Street%20%282026%29%201080p%20AMZN-WEB%20x265%20HEVC%2010bit%20AAC%205.1%20MSubs-PSA.mkv
 #EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Pinocchio - Unstrung (2026 1080p)",Pinocchio - Unstrung (2026 1080p)
 http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282026%29%201080p/Pinocchio-Unstrung%20%282026%29%201080p%20AMZN%20%5BDual%20Audio%5D/Pinocchio%20Unstrung%20%282026%29%201080p%20AMZN-WEB%20x265%20HEVC%20ESub%20%5BDual%20Audio%5D%5BHindi%205.1%2BEnglish%205.1%5D%20-HDHub.mkv
-#EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Mutiny (2026 1080p)",Mutiny (2026 1080p)
-http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282026%29%201080p/Mutiny%20%282026%29%201080p%20AMZN/Mutiny%20%282026%29%201080p%20AMZN-WEB%20x265%20HEVC%2010bit%20AAC%205.1%20ESub-PSA.mkv
 #EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Mayday (2026 1080p)",Mayday (2026 1080p)
 http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282026%29%201080p/Mayday%20%282026%29%201080p%20ATVP/Mayday%20%282026%29%201080p%20ATVP-WEB%20x265%20HEVC%2010bit%20AAC%205.1%20MSubs-PSA.mkv
 #EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Star Wars - The Mandalorian and Grogu (2026 1080p)",Star Wars - The Mandalorian and Grogu (2026 1080p)
@@ -6131,8 +6135,6 @@ http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282011%29%2010
 http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282011%29%201080p/Final%20Destination%205%20%282011%29%201080p%20%5BDual%20Audio%5D/Final%20Destination%205%20%282011%29%201080p%20BluRay%20x265%20HEVC%20MSubs%20%5BDual%20Audio%5D%5BHindi%205.1%2BEnglish%205.1%5D%20-OlaM.mkv
 #EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Priest (2011 1080p)",Priest (2011 1080p)
 http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282011%29%201080p/Priest%20%282011%29%201080p/Priest%20%282011%29%201080p%20BluRay%20x265%20HEVC%2010bit%20AAC%205.1%20MSubs-Tigole.mkv
-#EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Colombiana (2011 1080p)",Colombiana (2011 1080p)
-http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282011%29%201080p/Colombiana%20%282011%29%201080p/Colombiana%20%282011%29%20UNRATED%201080p%20BluRay%20x265%20HEVC%2010bit%205.1%20ESub-pav69.mkv
 #EXTINF:-1 group-title="English Movies (1080p)" tvg-name="Drive Angry (2011 1080p)",Drive Angry (2011 1080p)
 http://172.16.50.14/DHAKA-FLIX-14/English%20Movies%20%281080p%29/%282011%29%201080p/Drive%20Angry%20%282011%29%201080p/Drive.Angry.2011.1080p.BluRay.H264.AAC-RARBG.mp4
 #EXTINF:-1 group-title="English Movies (1080p)" tvg-name="A Lonely Place to Die (2011 1080p)",A Lonely Place to Die (2011 1080p)

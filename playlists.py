@@ -245,13 +245,25 @@ def movie_entries(cap=MOV_CAP):
         name = str(title) + (" (" + str(year) + ")" if year else "")
         entries.append([name, group, "", url, logo, 0, [], ts or 0])
 
-    # Kodi and OTT Navigator both sort titles alphabetically and their "sort by date"
-    # is paywalled, so the newest uploads are numbered at the front instead.
-    entries.sort(key=lambda e: e[7], reverse=True)
+    # movies.json is already newest-first (scan.py) and hand-added titles from
+    # docs/extras.json sit in front of it, so the file order is kept as it is:
+    # that is what keeps a pinned title at 001 even after newer uploads arrive.
     for i, e in enumerate(entries):
         e[0] = "%03d %s" % (i + 1, e[0])
         del e[7]
     return entries
+
+
+def previous_lists(path=OUT):
+    """name -> last good list, so a source that fails to fetch this hour keeps
+    its channels instead of vanishing from lists.json / lists.m3u."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+    except Exception:  # noqa: BLE001
+        return {}
+    return {L.get("name"): L for L in d.get("lists", [])
+            if L.get("name") and L.get("items")}
 
 
 entries = []
@@ -259,6 +271,7 @@ entries = []
 
 def main():
     lists, total = [], 0
+    prev = previous_lists()
     for title, url in SOURCES:
         try:
             items = parse(fetch(url))
@@ -266,7 +279,14 @@ def main():
             print(f"  ! {title}: {e}")
             items = []
         if not items:
-            print(f"  - {title}: 0 (kept previous if any)")
+            old = prev.get(title)
+            if old and old.get("items"):
+                lists.append({"name": title, "src": url, "count": len(old["items"]),
+                              "items": old["items"]})
+                total += len(old["items"])
+                print(f"  ~ {title}: fetch failed, kept previous {len(old['items'])}")
+            else:
+                print(f"  - {title}: 0 (no previous copy)")
             continue
         lists.append({"name": title, "src": url, "count": len(items), "items": items})
         total += len(items)

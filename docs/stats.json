@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-12-17T12:44:38+00:00",
-  "count": 12979,
+  "generatedAt": "2026-12-24T18:14:14+00:00",
+  "count": 12985,
   "categories": {
-    "Hindi Movies": 3675,
-    "SOUTH INDIAN MOVIES": 3569,
-    "English Movies (1080p)": 3816,
-    "Animation Movies (1080p)": 603,
+    "Hindi Movies": 3677,
+    "English Movies (1080p)": 3817,
+    "Animation Movies (1080p)": 604,
+    "SOUTH INDIAN MOVIES": 3571,
     "Animation Movies": 1057,
     "KOREAN TV & WEB Series": 10,
     "IMDb Top-250 Movies": 249
   },
-  "foldersScanned": 16116,
+  "foldersScanned": 16122,
   "errors": [],
-  "seconds": 109.9
+  "seconds": 158.6
 }

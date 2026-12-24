@@ -1,0 +1,20 @@
+{
+  "_readme": "Titles added by hand (e.g. a MediaServer upload that is not on the DhakaFlix BDIX server). scan.py merges these rows in FRONT of the crawled catalogue on every hourly run, so a pinned title stays at the top of the app, new.m3u, movies.m3u, kodi.m3u and ott.m3u. Keys: title, year, quality, category, url, sizeText, date ('YYYY-MM-DD HH:MM', UTC), ts (epoch, optional - derived from date), ext, poster, thumb, pin (true = keep it first), source (page it came from).",
+  "movies": [
+    {
+      "title": "King",
+      "year": "2026",
+      "quality": "1080p",
+      "category": "Hindi Movies",
+      "url": "http://103.225.94.27/Infobase/hdd-5/hindi.5/Dec26/King%20(2026)%20Hindi%201080p%20HDTS%20x264%20ESub%20%5bDDN%5d.mp4",
+      "sizeText": "6469973 KB",
+      "date": "2026-12-24 16:55",
+      "ts": 1798131300,
+      "ext": "mp4",
+      "poster": "http://103.225.94.27/mediaserver/wp-content/uploads/2026/12/586c13b7c8b938fd9f371039acd5f84e8c9a9f6b.webp",
+      "thumb": "",
+      "pin": true,
+      "source": "http://103.225.94.27/mediaserver/index.php/video/JxboO5Abgw/"
+    }
+  ]
+}

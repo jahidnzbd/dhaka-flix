@@ -611,6 +611,60 @@ def write_m3u(movies: list[dict], path: str, root: str):
         f.write("\n".join(lines) + "\n")
 
 
+def load_extras(out_dir: str) -> list[dict]:
+    """Hand-added titles from docs/extras.json (not on the DhakaFlix server).
+
+    Rows use the same layout as movies.json (dicts with named keys also work),
+    so they flow into movies.json, movies.m3u, m3u/<category>.m3u, new.m3u,
+    kodi.m3u and ott.m3u. They are put IN FRONT of the crawled catalogue, which
+    is what keeps a pinned title at the top of "new" after every rescan.
+    """
+    path = os.path.join(out_dir, "extras.json")
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception as e:  # noqa: BLE001
+        print(f"  extras skipped: {path}: {e}")
+        return []
+    rows = data.get("movies") if isinstance(data, dict) else data
+    out = []
+    for r in rows or []:
+        if isinstance(r, dict):
+            r = [r.get("title", ""), r.get("year", ""), r.get("quality", ""),
+                 r.get("category", "Movies"), r.get("url", ""), r.get("sizeText", ""),
+                 r.get("date", ""), r.get("ts", 0), r.get("versions", 1),
+                 r.get("ext", ""), r.get("poster", ""), r.get("thumb", "")]
+        r = list(r) + [""] * (12 - len(r))
+        title, url = str(r[0] or "").strip(), str(r[4] or "").strip()
+        if not title or not url:
+            continue
+        date = str(r[6] or "")
+        try:
+            ts = int(r[7] or 0)
+        except Exception:  # noqa: BLE001
+            ts = 0
+        if not ts and date:
+            try:
+                ts = int(datetime.strptime(date, "%Y-%m-%d %H:%M")
+                         .replace(tzinfo=timezone.utc).timestamp())
+            except Exception:  # noqa: BLE001
+                ts = 0
+        out.append({
+            "title": title,
+            "sortTitle": re.sub(r"^(the|a|an)\s+", "", title, flags=re.I).lower(),
+            "year": str(r[1] or ""), "quality": str(r[2] or ""),
+            "category": str(r[3] or "Movies"), "url": url,
+            "sizeText": str(r[5] or ""), "date": date, "ts": ts,
+            "versions": int(r[8] or 1), "ext": str(r[9] or ""),
+            "poster": str(r[10] or ""), "thumb": str(r[11] or ""),
+            "pinned": True,
+            "streams": [{"file": url.rsplit("/", 1)[-1], "url": url, "size": 0}],
+        })
+    return out
+
+
 def main():
     # keep non-ASCII titles safe when launched from a task with a legacy code page
     for stream in (sys.stdout, sys.stderr):
@@ -647,6 +701,15 @@ def main():
     files, errors = crawl(args.root, cache, args.workers, args.max_depth, include,
                           verbose=not args.quiet)
     movies = build(files, args.root)
+    # hand-added titles (docs/extras.json) go in front so a pinned title
+    # stays at the top of "new" on every rescan
+    extras = load_extras(out_dir)
+    if extras:
+        have = {m["url"] for m in movies}
+        fresh = [m for m in extras if m["url"] not in have]
+        movies = fresh + movies
+        if fresh:
+            print(f"  extras: {len(fresh)} hand-added title(s) pinned to the top", flush=True)
     if args.thumbs_per_cat > 0:
         mirror_posters(movies, out_dir, per_cat=args.thumbs_per_cat,
                        latest_n=args.thumbs_latest)

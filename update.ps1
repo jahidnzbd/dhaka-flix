@@ -7,6 +7,37 @@ $env:PYTHONIOENCODING = 'utf-8'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $root
 
+# A scheduled task starts with a bare environment. On this PC git is not in the
+# machine PATH, and a credential prompt would hang the task forever, so fix both
+# before anything runs.
+$env:GIT_TERMINAL_PROMPT = '0'
+$env:GCM_INTERACTIVE = 'never'
+
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    $cands = @('C:\Program Files\Git\cmd', (Join-Path $env:LOCALAPPDATA 'Programs\Git\cmd'))
+    $pre = Join-Path $env:APPDATA 'Accio\pre-install'
+    if (Test-Path $pre) {
+        $cands += Get-ChildItem $pre -Directory -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending |
+            ForEach-Object { Join-Path $_.FullName 'git\cmd' }
+    }
+    foreach ($d in $cands) {
+        if (Test-Path (Join-Path $d 'git.exe')) { $env:Path = "$d;$env:Path"; break }
+    }
+}
+if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
+    $cands = @('C:\Program Files\Python314', 'C:\Program Files\Python312', 'D:\python')
+    $pre = Join-Path $env:APPDATA 'Accio\pre-install'
+    if (Test-Path $pre) {
+        $cands += Get-ChildItem $pre -Directory -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending |
+            ForEach-Object { Join-Path $_.FullName 'python' }
+    }
+    foreach ($d in $cands) {
+        if (Test-Path (Join-Path $d 'python.exe')) { $env:Path = "$d;$env:Path"; break }
+    }
+}
+
 $logDir = Join-Path $root 'logs'
 if (-not (Test-Path $logDir)) { New-Item -ItemType Directory -Path $logDir | Out-Null }
 $log = Join-Path $logDir 'update.log'
