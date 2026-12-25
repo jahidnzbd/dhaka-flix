@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-19T21:08:14",
+ "generatedAt": "2026-12-25T09:47:50",
  "servers": [
   {
    "id": "flx7",
@@ -30,14 +30,6 @@
    "count": 264,
    "categories": [
     "TV-WEB-Series"
-   ]
-  },
-  {
-   "id": "ftp1",
-   "name": "FTPBD 1",
-   "count": 1,
-   "categories": [
-    "Console-Games"
    ]
   },
   {
@@ -94,19 +86,58 @@
    ]
   },
   {
+   "id": "disc1",
+   "name": "Discovery 1",
+   "count": 819,
+   "categories": [
+    "Movies",
+    "Zpending",
+    "E-Books",
+    "Comics"
+   ]
+  },
+  {
+   "id": "disc2",
+   "name": "Discovery 2",
+   "count": 1021,
+   "categories": [
+    "Animation Tv Series",
+    "Hindi Web Series",
+    "Awards Tv Shows",
+    "Documentry",
+    "Bangla Web Series",
+    "Dubbed Tv Series",
+    "Tv Special & Shows",
+    "WWE And AEW Wrestling",
+    "South Indian Tv Series",
+    "Sports",
+    "Zpending"
+   ]
+  },
+  {
    "id": "ctgm",
    "name": "CTG Media",
-   "count": 5484,
+   "count": 6284,
    "categories": [
     "disk6",
     "disk2",
     "disk7",
+    "disk3",
     "disk5",
     "disk1",
     "disk4",
     "disk8",
     "disk11",
     "disk10"
+   ]
+  },
+  {
+   "id": "n48",
+   "name": "File Server",
+   "count": 1600,
+   "categories": [
+    "FTP-2",
+    "FTP-1"
    ]
   }
  ]

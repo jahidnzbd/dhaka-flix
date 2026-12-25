@@ -1,4 +1,14 @@
 #EXTM3U
+#EXTINF:-1 group-title="Movies",The Cat in the Hat
+http://cdn1.discoveryftp.net/Movies/Animation/2026/The%20Cat%20in%20the%20Hat/The.Cat.in.the.Hat.2026.2160p.WEB-DL.Hindi.DDP5.1.English.DDP5.1.H.265-4k.mkv
+#EXTINF:-1 group-title="Movies",Love Lottery
+http://cdn1.discoveryftp.net/Movies/Others/2026/Love%20Lottery/Love.Lottery.2026.1080p.WEB-DL.Hindi.AAC2.0.ESub.x264.mkv
+#EXTINF:-1 group-title="Movies",Agadha
+http://cdn1.discoveryftp.net/Movies/Tamil/2026/Agadha/Agadha.2026.1080p.WEB-DL.DD%2B5.1.H.264.mkv
+#EXTINF:-1 group-title="Movies",Ishqnama
+http://cdn1.discoveryftp.net/Movies/Others/2026/Ishqnama/Ishqnama.2026.4K.2160p.WEB-DL.Punjabi.DDP5.1.HEVC.x265.mkv
+#EXTINF:-1 group-title="Movies",Ray Gunn
+http://cdn1.discoveryftp.net/Movies/Animation/2026/Ray%20Gunn/Ray.Gunn.2026.1080p.WEB-DL.Multi.DDP5.1.H.264-4k.mkv
 #EXTINF:-1 group-title="Movies",Udta Teer
 http://cdn1.discoveryftp.net/Movies/Hindi/2026/Udta%20Teer/Udta.Teer.2026.4K-2160p.WEB-DL.Hindi.DDP5.1.HEVC.ESub.x265.mkv
 #EXTINF:-1 group-title="Movies",Chor Nikal Ke Bhaga 2
@@ -1591,16 +1601,6 @@ http://cdn1.discoveryftp.net/Movies/Others/2025/Graduation%20Trip%20Mallorca/Gra
 http://cdn1.discoveryftp.net/Movies/Animation/2025/Lost%20in%20Starlight/Lost.in.Starlight.2025.1080p.WEB.DL.Hindi.5.1.English.5.1.ESub.x264.Dual.mkv
 #EXTINF:-1 group-title="Movies",The Heart Knows
 http://cdn1.discoveryftp.net/Movies/Others/2025/The%20Heart%20Knows/The.Heart.Knows.2025.1080p.WEB.DL.Hindi.5.1.English.5.1.ESub.x264.Dual.mkv
-#EXTINF:-1 group-title="Movies",Retro
-http://cdn1.discoveryftp.net/Movies/Tamil/2025/Retro/Retro.2025.4K.2160p.SDR.10Bit.NF.WEB.DL.MULTI.DDPA5.1.HEVC.x265.Dual.mkv
-#EXTINF:-1 group-title="Movies",Thudarum
-http://cdn1.discoveryftp.net/Movies/Others/2025/Thudarum/Thudarum.2025.4K.2160p.SDR.JHS.WEB.DL.MULTI.DDP5.1.HEVC.x265.Dual.mkv
-#EXTINF:-1 group-title="Movies",Interrogation
-http://cdn1.discoveryftp.net/Movies/Hindi/2025/Interrogation/Interrogation.2025.1080p.Hindi.WEB.DL.5.1.ESub.x264.mkv
-#EXTINF:-1 group-title="Movies",Illti
-http://cdn1.discoveryftp.net/Movies/Others/2025/Illti/ILLTI.2025.4K.2160p.SDR.AMZN.WEB.DL.Punjabi.DDP5.1.HEVC.x265.mkv
-#EXTINF:-1 group-title="Movies",28 Degree Celsius
-http://cdn1.discoveryftp.net/Movies/Tamil/2025/28%20Degree%20Celsius/28.Degree.Celsius.2025.1080p.WEB.DL.Hindi.2.0.Telugu.5.1.ESub.x264.Dual.mkv
 #EXTINF:-1 group-title="Zpending",2025 2025
 http://cdn1.discoveryftp.net/Zpending/Work/2025/Toofan%20%282024%29%20-Bengali%20AMZN%201080p%206.1GB.mkv
 #EXTINF:-1 group-title="Zpending",Napoleon 2023 1080p
