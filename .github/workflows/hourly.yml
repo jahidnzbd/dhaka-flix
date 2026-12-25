@@ -1,0 +1,59 @@
+name: hourly playlists
+
+# Refreshes the public playlists (Toffee, Willow, SonyLIV, AynaOTT ...) from the
+# internet every hour, so their expiring signed links stay fresh even when the
+# PC that crawls the BDIX movie server is switched off.
+#
+# The BDIX crawls (scan.py, live.py, circle*.py, srv_scan.py) cannot run here:
+# 172.16.50.14 / 10.20.30.40 are BDIX-only addresses and GitHub runners are on
+# the public internet. Those stay on the PC task.
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dhaka-flix-publish
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Refresh public playlists
+        env:
+          # the runner is outside BDIX, almost every stream looks dead from here
+          DFX_SKIP_HEALTH: '1'
+        run: python playlists.py
+
+      - name: Publish
+        run: |
+          git config user.name  'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "playlists: hourly refresh ($(date -u '+%Y-%m-%d %H:%M') UTC)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash origin main && git push origin main; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "push failed after 5 tries" >&2
+          exit 1

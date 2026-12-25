@@ -185,24 +185,38 @@ def _alive(url):
 
 
 def drop_dead(lists, label=""):
-    """Filter every list in place; returns (kept, dropped) counts."""
+    """Filter every list in place; returns (kept, dropped) counts.
+
+    DFX_SKIP_HEALTH=1 turns the check off - the GitHub Actions runner is outside
+    BDIX, so almost every stream looks dead there and would be dropped.
+    A list that loses nearly everything is kept as fetched for the same reason:
+    the checker could not reach it, the channels did not die.
+    """
     jobs = [(li, ii, it[3]) for li, L in enumerate(lists) for ii, it in enumerate(L["items"])]
     if not jobs:
         return lists, 0, 0
+    total = len(jobs)
+    if os.environ.get("DFX_SKIP_HEALTH") == "1":
+        print(f"  health{(' ' + label) if label else ''}: skipped (DFX_SKIP_HEALTH=1) - {total} kept as fetched")
+        return lists, total, 0
     with concurrent.futures.ThreadPoolExecutor(max_workers=HEALTH_WORKERS) as ex:
         ok = list(ex.map(lambda j: _alive(j[2]), jobs))
-    kept = 0
     for L in lists:
         L["_new"] = []
     for (li, ii, url), good in zip(jobs, ok):
         if good:
             lists[li]["_new"].append(lists[li]["items"][ii])
-            kept += 1
     for L in lists:
-        L["items"] = L["_new"]
+        before, alive = len(L["items"]), len(L["_new"])
+        if before >= 4 and alive < before * 0.25:
+            print(f"  health: {L['name']}: only {alive}/{before} answered - keeping the list as fetched")
+            L["items"] = list(L["items"])
+        else:
+            L["items"] = L["_new"]
         L.pop("_new", None)
     lists = [L for L in lists if L["items"]]
-    dropped = len(jobs) - kept
+    kept = sum(len(L["items"]) for L in lists)
+    dropped = total - kept
     print(f"  health{(' ' + label) if label else ''}: {kept} live / {dropped} dropped")
     return lists, kept, dropped
 
