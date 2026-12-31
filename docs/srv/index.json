@@ -1,144 +1,163 @@
 {
- "generatedAt": "2026-12-25T13:41:27",
- "servers": [
-  {
-   "id": "flx7",
-   "name": "DhakaFlix 7",
-   "count": 2368,
-   "categories": [
-    "English Movies",
-    "Foreign Language Movies",
-    "Kolkata Bangla Movies",
-    "3D Movies"
-   ]
-  },
-  {
-   "id": "flx10",
-   "name": "DhakaFlix 10",
-   "count": 1473,
-   "categories": [
-    "Documentary",
-    "Anime & Cartoon TV Series",
-    "WWE & AEW Wrestling",
-    "Awards & TV Shows",
-    "Tutorial"
-   ]
-  },
-  {
-   "id": "flx12",
-   "name": "DhakaFlix 12",
-   "count": 264,
-   "categories": [
-    "TV-WEB-Series"
-   ]
-  },
-  {
-   "id": "ftp2",
-   "name": "FTPBD 2",
-   "count": 850,
-   "categories": [
-    "English-Movies",
-    "3D-Movies"
-   ]
-  },
-  {
-   "id": "ftp3",
-   "name": "FTPBD 3",
-   "count": 3300,
-   "categories": [
-    "South-Indian-Movies",
-    "Hindi-Movies",
-    "Foreign-Language-Movies",
-    "Bangla-Collection",
-    "Hindi-TV-Series",
-    "South-Indian-TV-Serias"
-   ]
-  },
-  {
-   "id": "ftp4",
-   "name": "FTPBD 4",
-   "count": 777,
-   "categories": [
-    "Tutorial",
-    "English-Foreign-TV-Series"
-   ]
-  },
-  {
-   "id": "ftp5",
-   "name": "FTPBD 5",
-   "count": 1858,
-   "categories": [
-    "Animation-Movies",
-    "Documentary",
-    "Anime-Cartoon-TV-Series"
-   ]
-  },
-  {
-   "id": "ftp7",
-   "name": "FTPBD 7",
-   "count": 372,
-   "categories": [
-    "WWE-Wrestling",
-    "Awards-TV-Shows",
-    "All-Elite-Wrestling-(AEW)",
-    "SOFTWARE-COLLECTION",
-    "Ultimate-Fighting-Championship-(UFC)"
-   ]
-  },
-  {
-   "id": "disc1",
-   "name": "Discovery 1",
-   "count": 819,
-   "categories": [
-    "Movies",
-    "Zpending",
-    "E-Books",
-    "Comics"
-   ]
-  },
-  {
-   "id": "disc2",
-   "name": "Discovery 2",
-   "count": 1021,
-   "categories": [
-    "Animation Tv Series",
-    "Hindi Web Series",
-    "Awards Tv Shows",
-    "Documentry",
-    "Bangla Web Series",
-    "Dubbed Tv Series",
-    "Tv Special & Shows",
-    "WWE And AEW Wrestling",
-    "South Indian Tv Series",
-    "Sports",
-    "Zpending"
-   ]
-  },
-  {
-   "id": "ctgm",
-   "name": "CTG Media",
-   "count": 6284,
-   "categories": [
-    "disk6",
-    "disk2",
-    "disk7",
-    "disk3",
-    "disk5",
-    "disk1",
-    "disk4",
-    "disk8",
-    "disk11",
-    "disk10"
-   ]
-  },
-  {
-   "id": "n48",
-   "name": "File Server",
-   "count": 1600,
-   "categories": [
-    "FTP-2",
-    "FTP-1"
-   ]
-  }
- ]
+  "generatedAt": "2026-12-31T21:45:04",
+  "servers": [
+    {
+      "id": "flx7",
+      "name": "DhakaFlix 7",
+      "count": 2368,
+      "categories": [
+        "English Movies",
+        "Foreign Language Movies",
+        "Kolkata Bangla Movies",
+        "3D Movies"
+      ]
+    },
+    {
+      "id": "flx10",
+      "name": "DhakaFlix 10",
+      "count": 1473,
+      "categories": [
+        "Documentary",
+        "Anime & Cartoon TV Series",
+        "WWE & AEW Wrestling",
+        "Awards & TV Shows",
+        "Tutorial"
+      ]
+    },
+    {
+      "id": "flx12",
+      "name": "DhakaFlix 12",
+      "count": 264,
+      "categories": [
+        "TV-WEB-Series"
+      ]
+    },
+    {
+      "id": "ftp2",
+      "name": "FTPBD 2",
+      "count": 850,
+      "categories": [
+        "English-Movies",
+        "3D-Movies"
+      ]
+    },
+    {
+      "id": "ftp3",
+      "name": "FTPBD 3",
+      "count": 3300,
+      "categories": [
+        "South-Indian-Movies",
+        "Hindi-Movies",
+        "Foreign-Language-Movies",
+        "Bangla-Collection",
+        "Hindi-TV-Series",
+        "South-Indian-TV-Serias"
+      ]
+    },
+    {
+      "id": "ftp4",
+      "name": "FTPBD 4",
+      "count": 777,
+      "categories": [
+        "Tutorial",
+        "English-Foreign-TV-Series"
+      ]
+    },
+    {
+      "id": "ftp5",
+      "name": "FTPBD 5",
+      "count": 1858,
+      "categories": [
+        "Animation-Movies",
+        "Documentary",
+        "Anime-Cartoon-TV-Series"
+      ]
+    },
+    {
+      "id": "ftp7",
+      "name": "FTPBD 7",
+      "count": 372,
+      "categories": [
+        "WWE-Wrestling",
+        "Awards-TV-Shows",
+        "All-Elite-Wrestling-(AEW)",
+        "SOFTWARE-COLLECTION",
+        "Ultimate-Fighting-Championship-(UFC)"
+      ]
+    },
+    {
+      "id": "disc1",
+      "name": "Discovery 1",
+      "count": 819,
+      "categories": [
+        "Movies",
+        "Zpending",
+        "E-Books",
+        "Comics"
+      ]
+    },
+    {
+      "id": "disc2",
+      "name": "Discovery 2",
+      "count": 1021,
+      "categories": [
+        "Animation Tv Series",
+        "Hindi Web Series",
+        "Awards Tv Shows",
+        "Documentry",
+        "Bangla Web Series",
+        "Dubbed Tv Series",
+        "Tv Special & Shows",
+        "WWE And AEW Wrestling",
+        "South Indian Tv Series",
+        "Sports",
+        "Zpending"
+      ]
+    },
+    {
+      "id": "ctgm",
+      "name": "CTG Media",
+      "count": 6284,
+      "categories": [
+        "disk6",
+        "disk2",
+        "disk7",
+        "disk3",
+        "disk5",
+        "disk1",
+        "disk4",
+        "disk8",
+        "disk11",
+        "disk10"
+      ]
+    },
+    {
+      "id": "n48",
+      "name": "File Server",
+      "count": 1600,
+      "categories": [
+        "FTP-2",
+        "FTP-1"
+      ]
+    },
+    {
+      "id": "ghuri",
+      "name": "Ghuri",
+      "count": 3760,
+      "categories": [
+        "Hollywood",
+        "Bollywood",
+        "Indian Bangla",
+        "Tamil",
+        "South Hindi Dubbed",
+        "Animation",
+        "South Indian",
+        "Chinese",
+        "Korean",
+        "IMDB Top 250",
+        "Hindi Dubbed",
+        "Others Language"
+      ]
+    }
+  ]
 }
